@@ -5,11 +5,25 @@
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
-  "files": ["dist", "docs", "README.md", "LICENSE"],
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
   "exports": {
-    ".": { "types": "./dist/core/index.d.ts", "import": "./dist/core/index.js" },
-    "./core": { "types": "./dist/core/index.d.ts", "import": "./dist/core/index.js" },
-    "./react": { "types": "./dist/react/index.d.ts", "import": "./dist/react/index.js" }
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    },
+    "./react": {
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    }
   },
   "scripts": {
     "build": "tsup",
@@ -21,9 +35,12 @@
     "react": ">=18"
   },
   "peerDependenciesMeta": {
-    "react": { "optional": true }
+    "react": {
+      "optional": true
+    }
   },
   "devDependencies": {
+    "@types/node": "^22.20.5",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "react": "^18.3.1",
@@ -32,5 +49,8 @@
     "typescript": "^5.6.3",
     "vitest": "^2.1.8"
   },
-  "repository": { "type": "git", "url": "https://github.com/encarbassot/MuralEngine" }
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/encarbassot/MuralEngine"
+  }
 }
