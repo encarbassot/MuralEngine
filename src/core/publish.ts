@@ -17,6 +17,7 @@ import type { Resolver } from './access.js';
 import { firstLine, refIdsOf } from './hydrate.js';
 import { mapRefs, refToken } from './refs.js';
 import { parse, serialize } from './parse.js';
+import { prunePrivate } from './prune.js';
 import type { Registry } from './registry.js';
 import { PUBLIC_VIEWER, type Doc, type DocNode, type Instance, type Viewer } from './types.js';
 
@@ -106,7 +107,7 @@ export async function publish(rootId: string, opts: PublishOptions): Promise<Pub
   for (let level = 0; frontier.length; level++) {
     const next: string[] = [];
     for (const id of frontier) {
-      const doc = parse(included.get(id)!.text, registry);
+      const doc = prunePrivate(parse(included.get(id)!.text, registry), registry);
       docs.set(id, doc);
       const res = await resolver.resolveMany(refIdsOf(doc), viewer);
       for (const [rid, r] of res) {
@@ -121,9 +122,9 @@ export async function publish(rootId: string, opts: PublishOptions): Promise<Pub
     frontier = level < depth ? next : [];
   }
   // Las de la última capa se parsean para redactarlas, pero no abren más.
-  for (const [id, inst] of included) if (!docs.has(id)) docs.set(id, parse(inst.text, registry));
+  for (const [id, inst] of included) if (!docs.has(id)) docs.set(id, prunePrivate(parse(inst.text, registry), registry));
 
-  // 2. Redacción con el bundle ya cerrado.
+  // 2. Redacción con el bundle ya cerrado (sobre los docs podados: lo de `drop` ya no está, el informe lo cuenta aparte).
   const decide = (id: string): RefDecision => {
     const title = titles.get(id);
     if (title === undefined) return { action: 'drop' };

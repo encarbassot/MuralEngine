@@ -16,6 +16,7 @@ export * from './layout.js';
 export * from './access.js';
 export * from './hydrate.js';
 export * from './publish.js';
+export * from './prune.js';
 export * from './graph.js';
 export * from './views.js';
 export * from './input.js';

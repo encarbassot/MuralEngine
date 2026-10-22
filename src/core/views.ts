@@ -112,8 +112,8 @@ export function memoryMetaStore(initial: Record<string, ViewMeta> = {}): MetaSto
 }
 
 /**
- * Disposición en una vista mural: lo absoluto va al lienzo con su x/y; lo demás fluye por `index` (y, a igualdad,
- * por el orden del texto). En una vista documento el orden es SIEMPRE el del texto (el orden es contenido).
+ * Disposición en una vista mural: lo absoluto va al lienzo con su x/y; lo demás fluye por `index` (lo que no tiene
+ * usa su posición en el texto; a igualdad gana el colocado a mano). En una vista documento el orden es SIEMPRE el del texto (el orden es contenido).
  */
 export function arrange(view: ViewDef, parentId: string, keys: readonly string[], store: MetaStore) {
   if (view.base === 'document') return { flow: [...keys], absolute: [] as { key: string; x: number; y: number }[] };
@@ -121,8 +121,8 @@ export function arrange(view: ViewDef, parentId: string, keys: readonly string[]
   const absolute = keys.filter((k) => meta(k).isAbsolute).map((k) => ({ key: k, x: meta(k).x ?? 0, y: meta(k).y ?? 0 }));
   const flow = keys
     .filter((k) => !meta(k).isAbsolute)
-    .map((k, i) => ({ k, i, idx: meta(k).index ?? i }))
-    .sort((a, b) => a.idx - b.idx || a.i - b.i)
+    .map((k, i) => ({ k, i, idx: meta(k).index ?? i, own: meta(k).index != null ? 0 : 1 }))
+    .sort((a, b) => a.idx - b.idx || a.own - b.own || a.i - b.i)
     .map((x) => x.k);
   return { flow, absolute };
 }

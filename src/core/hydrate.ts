@@ -14,6 +14,7 @@
 import type { Resolution, Resolver } from './access.js';
 import { mapRefs, refToken, refsIn } from './refs.js';
 import { serialize, walk } from './parse.js';
+import { prunePrivate } from './prune.js';
 import type { Registry } from './registry.js';
 import type { Atom, Doc, DocNode, Viewer } from './types.js';
 
@@ -41,12 +42,21 @@ export function refIdsOf(doc: Doc): string[] {
   return [...new Set(ids)];
 }
 
-export async function hydrate(doc: Doc, resolver: Resolver, viewer: Viewer): Promise<HydratedDoc> {
+export interface HydrateOptions {
+  resolver: Resolver;
+  viewer: Viewer;
+  registry: Registry;
+}
+
+export async function hydrate(input: Doc, { resolver, viewer, registry }: HydrateOptions): Promise<HydratedDoc> {
+  // Un no-autor nunca recibe lo que no se publica (secciones privadas, widgets con datos vivos): ni lo ve ni se
+  // resuelven sus referencias.
+  const doc = viewer.role === 'author' ? input : prunePrivate(input, registry);
   const resolved = await resolver.resolveMany(refIdsOf(doc), viewer);
   return applyResolutions(doc, resolved, viewer);
 }
 
-/** La parte síncrona de hydrate (útil si las resoluciones ya se tienen). */
+/** La parte síncrona de hydrate (útil si las resoluciones ya se tienen). No poda: eso lo hace `hydrate`. */
 export function applyResolutions(doc: Doc, resolved: ReadonlyMap<string, Resolution>, viewer: Viewer): HydratedDoc {
   const author = viewer.role === 'author';
   const refs: Record<string, HydratedRef> = {};
