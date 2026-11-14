@@ -106,12 +106,12 @@ export function MuralSpan({ laid }: { laid: Laid }) {
   }
 }
 
-/** El cuerpo por defecto: título (fila 0) y los tramos. */
-export function MuralBody() {
+/** El cuerpo por defecto: título (fila 0) y los tramos. `title={false}` cuando la página ya lo dice (un sitio con su cabecera). */
+export function MuralBody({ title = true }: { title?: boolean }) {
   const { laid, preset } = useMural();
   return (
     <div data-mural="doc" data-preset={preset.id} style={{ display: 'flex', flexDirection: 'column', gap: preset.gap }}>
-      <MuralTitle />
+      {title && <MuralTitle />}
       {laid.map((l) => <MuralSpan key={l.span.id} laid={l} />)}
     </div>
   );

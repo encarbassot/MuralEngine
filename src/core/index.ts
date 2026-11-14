@@ -21,6 +21,7 @@ export * from './graph.js';
 export * from './views.js';
 export * from './input.js';
 export * from './rows.js';
+export * from './hours.js';
 
 /** Un registro con el paquete del core instalado. Cada app crea el suyo (nada global). */
 export function createRegistry(): Registry {

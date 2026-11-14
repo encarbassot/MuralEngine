@@ -13,6 +13,8 @@ export interface MuralContextValue {
   width: number;
   meta?: MetaStore;
   nodeById: ReadonlyMap<string, DocNode>;
+  /** Los datos de la instancia que se pinta (sus campos): de aquí leen los widgets (`site-contact` lee `phone`…). */
+  data: Readonly<Record<string, unknown>>;
 }
 
 export const PresetContext = createContext<MuralPresetConfig>(PRESETS.document!);
@@ -24,6 +26,9 @@ export function useMural(): MuralContextValue {
   if (!ctx) throw new Error('useMural() fuera de <MuralEngine>.');
   return ctx;
 }
+
+/** Los datos de la instancia que se pinta (vacío si quien monta no los da). */
+export const useMuralData = <T extends Record<string, unknown> = Record<string, unknown>>(): Partial<T> => useMural().data as Partial<T>;
 
 /** Un nodo del documento por su id de línea. */
 export const useNode = (id: string): DocNode | undefined => useMural().nodeById.get(id);

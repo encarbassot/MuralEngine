@@ -19,14 +19,18 @@ export interface MuralEngineProps {
   meta?: MetaStore;
   /** Instancia que se pinta (para las claves de metadata). */
   instanceId?: string;
+  /** Los campos de la instancia que se pinta (lo que leen sus widgets). Solo lo que quien mira puede ver. */
+  data?: Readonly<Record<string, unknown>>;
   children?: ReactNode;
 }
+
+const NO_DATA: Readonly<Record<string, unknown>> = Object.freeze({});
 
 const isHydrated = (d: HydratedDoc | Doc): d is HydratedDoc => 'refs' in d && 'viewer' in d;
 let fallbackRegistry: Registry | null = null;
 
 /** El contexto + núcleo. Sin hijos pinta el cuerpo por defecto (`<MuralBody/>`). */
-export function MuralEngine({ doc, text, registry, viewer, width = 390, meta, instanceId = 'root', children }: MuralEngineProps) {
+export function MuralEngine({ doc, text, registry, viewer, width = 390, meta, instanceId = 'root', data = NO_DATA, children }: MuralEngineProps) {
   const preset = useContext(PresetContext);
   const reg = registry ?? (fallbackRegistry ??= createRegistry());
   const value = useMemo(() => {
@@ -44,8 +48,8 @@ export function MuralEngine({ doc, text, registry, viewer, width = 390, meta, in
       },
     });
     const nodeById = new Map<string, DocNode>([...walk(plain.nodes)].map((n) => [n.id, n]));
-    return { registry: reg, viewer: who, preset, doc: plain, refs, laid, width, meta, nodeById };
-  }, [doc, text, reg, viewer, width, meta, instanceId, preset]);
+    return { registry: reg, viewer: who, preset, doc: plain, refs, laid, width, meta, nodeById, data };
+  }, [doc, text, reg, viewer, width, meta, instanceId, preset, data]);
   return (
     <MuralContext.Provider value={value}>
       <div data-mural="engine" style={{ padding: '0 16px' }}>{children ?? <MuralBody />}</div>
