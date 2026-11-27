@@ -65,7 +65,8 @@ export interface SiteData {
   /** La selección guardada (la web baraja y enseña 3–4). */
   reviews?: readonly { author: string; rating: number; text: string; date?: string }[];
   reviewsSummary?: { rating: number; count: number; url?: string };
-  booking?: { step?: number; gap?: number; minNotice?: number } & Record<string, unknown>;
+  /** Lo que la reserva lee del negocio (mismos nombres que muralink-enterprise `booking`): paso, cita mínima, espacio entre citas. */
+  booking?: { step?: number; minMinutes?: number; gapMinutes?: number } & Record<string, unknown>;
 }
 export interface SiteService { id: string; name: string; description?: string; minutes?: number; price?: number | null; photo?: string }
 
