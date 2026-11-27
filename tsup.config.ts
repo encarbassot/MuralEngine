@@ -6,6 +6,8 @@ import { defineConfig } from 'tsup';
 //
 // El CSS del editor se inyecta desde el JS (injectStyle): quien lo instala no
 // importa ninguna hoja aparte, igual que cuando lo pinta Vite desde el código.
+// Solo si hay un DOM de verdad: un check con un `document` de mentira (o el
+// servidor) carga el módulo sin tocar nada.
 export default defineConfig({
   entry: {
     'core/index': 'src/core/index.ts',
@@ -19,6 +21,11 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: true,
-  injectStyle: true,
+  injectStyle: (css) => `if (typeof document !== 'undefined' && document.head && typeof document.createElement === 'function') {
+    const style = document.createElement('style');
+    style.setAttribute('data-mural-engine', '');
+    style.textContent = ${css};
+    document.head.appendChild(style);
+  }`,
   external: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client', /^@codemirror\//, /^@lezer\//],
 });
