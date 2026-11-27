@@ -20,5 +20,5 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   injectStyle: true,
-  external: ['react', 'react/jsx-runtime', /^@codemirror\//, /^@lezer\//],
+  external: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client', /^@codemirror\//, /^@lezer\//],
 });

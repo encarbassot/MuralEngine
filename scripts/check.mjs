@@ -42,7 +42,7 @@ await steps('MuralEngine · checks', async (r) => {
   await gate('Tipos (tsc)', 'npx', ['tsc', '--noEmit'])
   await gate('Núcleo (vitest)', 'npx', ['vitest', 'run'])
   const checks = readdirSync(resolve(here, 'test/document')).filter((f) => f.endsWith('.check.ts')).sort()
-  for (const f of checks) await gate(`Editor · ${f.replace('.check.ts', '')}`, 'npx', ['tsx', `test/document/${f}`])
+  for (const f of checks) await gate(`Editor · ${f.replace('.check.ts', '')}`, 'node', ['--import', 'tsx', '--import', './test/cssHook.mjs', `test/document/${f}`])
   await gate('Build (tsup)', 'npx', ['tsup'])
   if (failed) r.fail(`${failed} fallo(s)`)
   else r.done(`todo en verde · ${checks.length} checks del editor`)

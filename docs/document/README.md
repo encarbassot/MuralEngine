@@ -1,4 +1,4 @@
-# @muralink/editor
+# mural-engine/document (antes @muralink/editor)
 
 The shared markdown editing surface, built on CodeMirror 6. One editor, used by
 every module that edits text — notes, murales, and anything added later.
@@ -34,6 +34,8 @@ internals.
   to be replaced without touching a single module.
 - **No module-specific behaviour.** If notes needs something murales must not
   have, it belongs in notes, expressed through props.
+- **One copy.** This is the only source. muralink-platform's `@muralink/editor` re-exports it and
+  muralink-cms installs it; never copy a file of it into another repo again.
 - **No Muralink dependency.** The package imports `@codemirror/*` and nothing
   else, so the whole editor — dialect included — can be lifted into another
   project as it stands. Keep it that way: anything that needs app state takes it

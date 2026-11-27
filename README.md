@@ -44,9 +44,25 @@ nota interna
 - `mural-engine` (core, puro): gramática con ida y vuelta exacta, tramos por contigüidad, layout, kinds con herencia,
   resolver con permisos, hidratación, publicación con redacción, densidad del grafo (planetas), vistas y metadata.
 - `mural-engine/react`: `MuralEngine`, `MuralDoc` / `MuralCanvas` / `MuralLanding`, componentes y kinds de ejemplo.
-- Sin editor, sin arrastre, sin lienzo absoluto pintado todavía. Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- `mural-engine/document`: **el editor de documento** (CodeMirror 6), la única fuente para Notas y Murales
+  (muralink-platform, vía `@muralink/editor`) y para el CMS (muralink-cms). `MarkdownEditor` (caja controlada),
+  `DocumentSurface` (un editor por documento: bloques con id, líneas widget pintadas por quien lo monta), barra,
+  burbujas, importadores (docx/odt/rtf), en ca/es/en (`lang`). El dialecto: [docs/document/MARKDOWN.md](docs/document/MARKDOWN.md).
+- `mural-engine/document/syntax`: el dialecto como cadenas (sin DOM, sin React): enlaces `mural:`, sellos, bloques.
+- `mural-engine/document/buffer`: el puente elementos ⇄ un texto con ids de bloque (genérico; dónde cae un
+  elemento nuevo lo decide quien lo usa con `place`).
+- `mural-engine/document/article`: **el editor de artículos** — página tipo Word (A4, 12 pt, márgenes, zoom) sobre
+  la misma superficie, con la **biblioteca** al lado: cada módulo y sus widgets `fit: "flow"`. Clic = insertar en el
+  cursor, arrastrar = soltar entre bloques, `/` en una línea vacía = buscar. `<ArticleEditor value onChange library />`
+  o `mountArticleEditor(dom, props)`.
+- Sin arrastre ni lienzo absoluto pintado en el motor todavía. Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
   (incluye el modelo de amenazas y las decisiones abiertas).
 
 ```bash
-npm install && npm test && npm run build
+npm install && npm run check     # tipos, tests del núcleo, checks del editor, build
+npm run demo                     # el editor de artículos solo, en http://localhost:5480
 ```
+
+Instalarlo desde otro repo: `"mural-engine": "github:encarbassot/MuralEngine#<commit>"` (`prepare` construye `dist`).
+En el workspace ML, Vite lee el código de `ML/lib/MuralEngine/src` directamente (alias), así que un cambio aquí se
+ve en Notas, Murales y el CMS al instante; el build de producción usa la versión fijada en el lockfile.
