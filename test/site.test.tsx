@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createRegistry, openState, parse, serialize, siteTextDefault, siteThemeVars, weekLines } from '../src/core/index.js';
-import { MuralLanding, daySlots, prettyPhone, sitePackage } from '../src/react/index.js';
+import { MuralLanding, daySlots, firstFree, prettyPhone, sitePackage } from '../src/react/index.js';
 
 const HOURS = { 0: [['09:00', '19:00']], 1: [['09:00', '19:00']], 2: [['09:00', '19:00']], 3: [['09:00', '19:00']], 4: [['09:00', '19:00']], 5: [['08:00', '14:00']] } as const;
 const SITE = {
@@ -89,6 +89,14 @@ describe('widgets de sitio', () => {
     expect(v['--site-accent']).toBe('#8a2be2');
     expect(v['--site-font-title']).toContain('Fraunces');
     expect(v['--site-font-body']).toContain('DM Sans');
+  });
+
+  it('primera hora libre: hoy si queda sitio, si no el siguiente día que abre', () => {
+    const sat = new Date(2026, 10, 28, 13, 50);          // sábado, cierra a las 14:00
+    const f = firstFree(HOURS, [], 30, 15, sat)!;
+    expect(f.day.getDay()).toBe(1);                       // domingo cerrado → lunes
+    expect(f.time).toBe('9:00');
+    expect(firstFree(HOURS, [], 30, 15, new Date(2026, 10, 30, 8, 0))!.time).toBe('9:00');
   });
 });
 

@@ -66,8 +66,11 @@ export interface SiteData {
   reviews?: readonly { author: string; rating: number; text: string; date?: string }[];
   reviewsSummary?: { rating: number; count: number; url?: string };
   /** Lo que la reserva lee del negocio (mismos nombres que muralink-enterprise `booking`): paso, cita mínima, espacio entre citas. */
-  booking?: { step?: number; minMinutes?: number; gapMinutes?: number } & Record<string, unknown>;
+  booking?: { step?: number; minMinutes?: number; gapMinutes?: number; cancelHours?: number } & Record<string, unknown>;
+  staff?: readonly SiteStaff[];
 }
+/** Quien atiende. `services`: qué hace (vacío = todo); `prices`: su precio por servicio (euros), si difiere. */
+export interface SiteStaff { id: string; name: string; role?: string; photo?: string; services?: readonly string[]; prices?: Readonly<Record<string, number>> }
 export interface SiteService { id: string; name: string; description?: string; minutes?: number; price?: number | null; photo?: string }
 
 /* ── iconos (trazo 2, 24×24, currentColor) ─────────────────────────────────── */
@@ -88,6 +91,8 @@ export const SiteIcons = {
   directions: () => <Svg><path d="M12 2 2 12l10 10 10-10z" /><path d="M9 13v-2h5" /><path d="m12 8 3 3-3 3" /></Svg>,
   external: () => <Svg size={18}><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></Svg>,
   chevron: () => <Svg size={18}><path d="m9 6 6 6-6 6" /></Svg>,
+  megaphone: () => <Svg size={18}><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z" /><path d="M15 9a3 3 0 0 1 0 6M18 6a7 7 0 0 1 0 12" /></Svg>,
+  bolt: () => <Svg size={20}><path d="M13 2 4 14h7l-1 8 9-12h-7z" /></Svg>,
 };
 
 /* ── enlaces ──────────────────────────────────────────────────────────────── */
@@ -174,7 +179,8 @@ export const SITE_CSS = `
 .msite-today[open] summary::after{transform:rotate(-135deg)}
 .msite-today .msite-hours{padding:8px 0 0}
 .msite-today .msite-closed{padding:6px 0 0}
-.msite-notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-left:4px solid var(--_accent);font-weight:600;line-height:1.4}
+.msite-notice{display:flex;gap:12px;align-items:center;padding:14px 16px;font-weight:600;line-height:1.4}
+.msite-notice-ico{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--_accent);color:var(--_on)}
 .msite-body{padding:4px 16px 16px;line-height:1.55}
 .msite-body p{margin:0 0 .6em}
 .msite-services{list-style:none;margin:0;padding:4px 8px 10px}
@@ -206,11 +212,41 @@ export const SITE_CSS = `
 .msite-chipbtn small{display:block;font-weight:500;color:var(--_ink2);font-size:12px}
 .msite-chipbtn[aria-pressed="true"]{background:var(--_accent);color:var(--_on);border-color:var(--_accent)}
 .msite-chipbtn[aria-pressed="true"] small{color:inherit;opacity:.8}
-.msite-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
 .msite-muted{margin:0;color:var(--_ink2);font-size:14px}
 .msite-form{display:grid;gap:10px;padding:4px 16px 16px}
 .msite-form button{border:0;cursor:pointer;font-size:16px;margin:4px 0 0}
 .msite-btn.is-block{margin:0}
+
+.msite-first{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;padding:14px 16px;border-radius:16px;background:var(--_accent);color:var(--_on);font:inherit;font-family:var(--site-font-button,inherit)}
+.msite-first b{display:block;font-size:16px}
+.msite-first small{display:block;opacity:.8;font-size:13px}
+.msite-first .msite-go{margin-left:auto;font-size:20px}
+.msite-booking>*{min-width:0}
+.msite-steps{list-style:none;margin:0;padding:0;display:grid;gap:2px;min-width:0}
+.msite-step{min-width:0}
+.msite-step{border-top:1px solid var(--_line);padding:12px 0}
+.msite-step-head{display:flex;align-items:center;gap:12px;min-width:0}
+.msite-step-n{flex:none;font-size:12px;font-weight:800;color:var(--_ink2);font-variant-numeric:tabular-nums;width:22px}
+.msite-step-t{font-weight:800;font-family:var(--site-font-title,inherit)}
+.msite-step-v{flex:1;min-width:0;color:var(--_ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msite-step-x{border:0;background:none;color:var(--_ink2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:6px}
+.msite-step-body{padding:10px 0 2px 34px;min-width:0}
+@media(max-width:480px){.msite-step-body{padding-left:0}}
+.msite-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.msite-pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--_line);background:transparent;color:inherit;font:inherit;border-radius:14px;padding:12px;cursor:pointer;min-height:56px}
+.msite-pick b{font-weight:800}
+.msite-pick small{color:var(--_ink2);font-size:13px}
+.msite-pick:hover{border-color:var(--_ink2)}
+.msite-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--_line);display:grid;place-items:center;font-weight:800;margin-bottom:6px}
+.msite-times{display:grid;gap:10px}
+.msite-times p{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--_ink2)}
+.msite-times-row{display:flex;flex-wrap:wrap;gap:6px}
+.msite-time{border:0;background:var(--_line);color:inherit;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.msite-time.is-more{background:transparent;border:1.5px dashed var(--_line);color:var(--_ink2)}
+.msite-time:hover{background:color-mix(in srgb,var(--_accent) 18%,var(--_line))}
+.msite-sum{border-radius:16px;background:color-mix(in srgb,var(--_accent) 8%,transparent);padding:14px;display:grid;gap:10px}
+.msite-sum b{font-size:17px}
+.msite-sum p{margin:0;color:var(--_ink2);font-size:14px}
 `;
 let styled = false;
 function useSiteStyles() {
@@ -388,7 +424,11 @@ export function SiteNotice(_: AtomProps) {
   const d = useMuralData<SiteData & Record<string, unknown>>();
   const n = d.notice;
   if (!n?.text?.trim() || (n.until && n.until < dayKey(new Date()))) return null;
-  return <aside className="msite msite-card msite-notice" data-site="notice" role="note">{n.text}</aside>;
+  return (
+    <aside className="msite msite-card msite-notice" data-site="notice" role="note">
+      <span className="msite-notice-ico"><SiteIcons.megaphone /></span><span>{n.text}</span>
+    </aside>
+  );
 }
 
 const euros = (n: number) => n.toLocaleString('es', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 });
@@ -495,54 +535,170 @@ export function daySlots(hours: WeekHours | undefined, closed: readonly ClosedDa
   return out;
 }
 
+/** La primera hora libre desde ahora (14 días), para un servicio de `minutes`. */
+export function firstFree(hours: WeekHours | undefined, closed: readonly ClosedDay[] | undefined, minutes: number, step = 15, now = new Date()): { day: Date; time: string } | null {
+  for (let i = 0; i < 14; i++) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+    const t = daySlots(hours, closed, day, minutes, step, now)[0];
+    if (t) return { day, time: t };
+  }
+  return null;
+}
+
+const longDay = (d: Date, now = new Date()) => {
+  const k = dayKey(d);
+  if (k === dayKey(now)) return 'hoy';
+  if (k === dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))) return 'mañana';
+  return d.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
+};
+const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+/**
+ * «Reservar cita»: el proceso de cuatro pasos (profesional · servicio · día · hora), cada paso elegido se pliega en una
+ * fila con «Cambiar», un resumen antes de confirmar, y arriba «Primera hora libre». Hoy de muestra: las horas salen del
+ * horario y la duración del servicio (no de la agenda) y la cita acaba en WhatsApp con todo escrito.
+ */
 export function SiteBooking(_: AtomProps) {
   const d = useMuralData<SiteData & Record<string, unknown>>();
   const services = (d.services ?? []).filter((x) => x?.name);
-  const [svc, setSvc] = useState<string>(services[0]?.id ?? '');
-  const service = services.find((x) => x.id === svc);
-  const minutes = service?.minutes ?? 30;
+  const staff = (d.staff ?? []).filter((x) => x?.name);
   const step = Math.max(5, Number(d.booking?.step) || 15);
+  const [who, setWho] = useState<string | null>(staff.length > 1 ? null : staff[0]?.id ?? 'any');
+  const [svc, setSvc] = useState<string | null>(services.length === 1 ? services[0]!.id : null);
+  const [day, setDay] = useState<string | null>(null);
+  const [time, setTime] = useState<string | null>(null);
+  const [more, setMore] = useState<string | null>(null); // la franja (Mañana/Tarde) que enseña todas sus horas
   const days = useMemo(() => {
     const out: Date[] = [];
     const base = new Date();
-    for (let i = 0; i < 14 && out.length < 7; i++) {
-      const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
-      if (spansOn(d.hours, d.closed, day).length) out.push(day);
+    for (let i = 0; i < 21 && out.length < 10; i++) {
+      const x = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      if (spansOn(d.hours, d.closed, x).length) out.push(x);
     }
     return out;
   }, [d.hours, d.closed]);
-  const [dayIdx, setDayIdx] = useState(0);
-  const [slot, setSlot] = useState<string | null>(null);
   if (!d.hours || !days.length) return null;
-  const day = days[Math.min(dayIdx, days.length - 1)]!;
-  const slots = daySlots(d.hours, d.closed, day, minutes, step);
-  const when = `${day.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}${slot ? ` a las ${slot}` : ''}`;
-  const message = `Hola, me gustaría pedir cita${service ? ` para ${service.name}` : ''} el ${when}.`;
+
+  const person = staff.find((x) => x.id === who);
+  const canDo = (s: SiteService) => !person?.services?.length || person.services.includes(s.id);
+  const offered = services.filter(canDo);
+  const service = services.find((x) => x.id === svc);
+  const minutes = service?.minutes ?? 30;
+  const priceOf = (s: SiteService) => {
+    if (person) return person.prices?.[s.id] !== undefined ? euros(person.prices[s.id]!) : typeof s.price === 'number' ? euros(s.price) : null;
+    const all = [s.price, ...staff.map((p) => p.prices?.[s.id])].filter((x): x is number => typeof x === 'number');
+    if (!all.length) return null;
+    const low = Math.min(...all);
+    return all.some((x) => x !== low) ? `desde ${euros(low)}` : euros(low);
+  };
+  const dayDate = days.find((x) => dayKey(x) === day) ?? null;
+  const times = dayDate ? daySlots(d.hours, d.closed, dayDate, minutes, step) : [];
+  const groups = [['Mañana', (t: string) => toMinutes(t) < 14 * 60], ['Tarde', (t: string) => toMinutes(t) >= 14 * 60]] as const;
+
+  const first = () => {
+    const s = service ?? offered[0];
+    if (!s) return;
+    const f = firstFree(d.hours, d.closed, s.minutes ?? 30, step);
+    if (!f) return;
+    setSvc(s.id); setWho(who ?? 'any'); setDay(dayKey(f.day)); setTime(f.time);
+  };
+  const firstPreview = firstFree(d.hours, d.closed, (service ?? offered[0])?.minutes ?? 30, step);
+
+  const done = who && svc && day && time;
+  const whoText = person ? person.name : 'Cualquiera';
+  const message = done
+    ? `Hola, me gustaría pedir cita: ${service?.name}${person ? ` con ${person.name}` : ''}, ${longDay(dayDate!)} a las ${time}.`
+    : '';
   const contact = d.whatsapp ? `${siteLinks.whatsapp(d.whatsapp)}?text=${encodeURIComponent(message)}` : d.phone ? siteLinks.tel(d.phone) : null;
+  const cancel = Number(d.booking?.cancelHours) || 0;
+
+  const Step = ({ n, title, value, open, onChange, children }: { n: number; title: string; value?: string | null; open: boolean; onChange?: () => void; children?: ReactNode }) => (
+    <li className="msite-step">
+      <div className="msite-step-head">
+        <span className="msite-step-n">{String(n).padStart(2, '0')}</span>
+        <span className="msite-step-t">{title}</span>
+        {value && !open ? <span className="msite-step-v">{value}</span> : <span className="msite-step-v" />}
+        {value && !open && onChange && <button type="button" className="msite-step-x" onClick={onChange}>Cambiar</button>}
+      </div>
+      {open && children && <div className="msite-step-body">{children}</div>}
+    </li>
+  );
+
+  let n = 0;
   return (
     <Section name="booking" title="Reservar cita">
       <div className="msite-booking">
-        {services.length > 0 && (
-          <label>Servicio
-            <select value={svc} onChange={(e) => { setSvc(e.target.value); setSlot(null); }}>
-              {services.map((x) => <option key={x.id} value={x.id}>{x.name}{x.minutes ? ` · ${minutesText(x.minutes)}` : ''}</option>)}
-            </select>
-          </label>
+        {firstPreview && !done && (
+          <button type="button" className="msite-first" onClick={first}>
+            <SiteIcons.bolt />
+            <span><b>Primera hora libre</b><small>{longDay(firstPreview.day)} a las {firstPreview.time}{staff.length > 1 ? ' · con quien esté libre' : ''}</small></span>
+            <span className="msite-go" aria-hidden="true">→</span>
+          </button>
         )}
-        <div className="msite-days" role="group" aria-label="Día">
-          {days.map((x, i) => (
-            <button key={dayKey(x)} type="button" className="msite-chipbtn" aria-pressed={i === dayIdx} onClick={() => { setDayIdx(i); setSlot(null); }}>
-              {x.toLocaleDateString('es', { weekday: 'short' })}<small>{x.getDate()} {x.toLocaleDateString('es', { month: 'short' })}</small>
-            </button>
-          ))}
-        </div>
-        {slots.length
-          ? <div className="msite-slots" role="group" aria-label="Hora">{slots.map((t) => <button key={t} type="button" className="msite-chipbtn" aria-pressed={slot === t} onClick={() => setSlot(t)}>{t}</button>)}</div>
-          : <p className="msite-muted">Ese día ya no quedan huecos.</p>}
-        {contact && (slot
-          ? <a className="msite-btn is-block" href={contact} target="_blank" rel="noreferrer">{`Pedir cita · ${slot}`}</a>
-          : <button type="button" className="msite-btn is-block" disabled style={{ opacity: 0.45, border: 0, width: '100%', font: 'inherit', fontWeight: 800 }}>Elige una hora</button>)}
-        <p className="msite-muted">La reserva online llega muy pronto: de momento te lleva a nuestro WhatsApp con la cita escrita.</p>
+        <ol className="msite-steps">
+          {staff.length > 1 && (
+            <Step n={++n} title="Profesional" value={who ? whoText : null} open={!who} onChange={() => { setWho(null); setTime(null); }}>
+              <div className="msite-cards">
+                <button type="button" className="msite-pick" onClick={() => setWho('any')}><span className="msite-avatar">✦</span><b>Cualquiera</b><small>La primera libre</small></button>
+                {staff.map((p) => (
+                  <button key={p.id} type="button" className="msite-pick" onClick={() => setWho(p.id)}>
+                    {p.photo ? <img className="msite-avatar" src={p.photo} alt="" /> : <span className="msite-avatar">{initials(p.name)}</span>}
+                    <b>{p.name}</b>{p.role && <small>{p.role}</small>}
+                  </button>
+                ))}
+              </div>
+            </Step>
+          )}
+          {services.length > 0 && (
+            <Step n={++n} title="Servicio" value={service ? `${service.name}${service.minutes ? ` · ${minutesText(service.minutes)}` : ''}` : null} open={!!who && !svc} onChange={() => { setSvc(null); setTime(null); }}>
+              <div className="msite-cards">
+                {offered.map((x) => (
+                  <button key={x.id} type="button" className="msite-pick" onClick={() => { setSvc(x.id); setTime(null); }}>
+                    <b>{x.name}</b><small>{[x.minutes ? minutesText(x.minutes) : null, priceOf(x)].filter(Boolean).join(' · ')}</small>
+                  </button>
+                ))}
+              </div>
+            </Step>
+          )}
+          <Step n={++n} title="Día" value={dayDate ? longDay(dayDate) : null} open={!!who && !!svc && !day} onChange={() => { setDay(null); setTime(null); setMore(null); }}>
+            <div className="msite-days" role="group" aria-label="Día">
+              {days.map((x) => (
+                <button key={dayKey(x)} type="button" className="msite-chipbtn" onClick={() => setDay(dayKey(x))}>
+                  {x.toLocaleDateString('es', { weekday: 'short' })}<small>{x.getDate()} {x.toLocaleDateString('es', { month: 'short' })}</small>
+                </button>
+              ))}
+            </div>
+          </Step>
+          <Step n={++n} title="Hora" value={time} open={!!who && !!svc && !!day && !time} onChange={() => setTime(null)}>
+            {times.length ? (
+              <div className="msite-times">
+                {groups.map(([label, inGroup]) => {
+                  const list = times.filter(inGroup);
+                  // Pocas horas a la vista (las primeras de cada franja); el resto, a un toque.
+                  const shown = more === label ? list : list.slice(0, 6);
+                  return list.length ? (
+                    <div key={label}>
+                      <p>{label}</p>
+                      <div className="msite-times-row">
+                        {shown.map((t) => <button key={t} type="button" className="msite-time" onClick={() => setTime(t)}>{t}</button>)}
+                        {list.length > shown.length && <button type="button" className="msite-time is-more" onClick={() => setMore(label)}>+{list.length - shown.length} horas</button>}
+                      </div>
+                    </div>
+                  ) : null;
+                })}
+              </div>
+            ) : <p className="msite-muted">Ese día ya no quedan horas. Prueba otro.</p>}
+          </Step>
+        </ol>
+        {done && (
+          <div className="msite-sum">
+            <b>{service?.name}</b>
+            <p>{longDay(dayDate!)} a las {time}{person ? ` · con ${person.name}` : ''}{service && priceOf(service) ? ` · ${priceOf(service)}` : ''}</p>
+            {contact && <a className="msite-btn is-block" href={contact} target="_blank" rel="noreferrer">Pedir esta cita</a>}
+            {cancel > 0 && <p>Cancelar es gratis hasta {cancel} h antes.</p>}
+          </div>
+        )}
+        <p className="msite-muted">La reserva online llega muy pronto: de momento la cita se pide por WhatsApp, ya escrita.</p>
       </div>
     </Section>
   );
