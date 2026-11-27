@@ -1,0 +1,783 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   mural.ink — Markdown Editor Decoration Styles
+
+   This is the ONLY file you need to edit to change how markdown looks.
+   Each block maps to one markdown element. Class structure:
+
+     .mde-{token}         — the decorated content  (bold text, heading, etc.)
+     .mde-syn             — any syntax marker       (**, ##, >, backtick…)
+     .mde-syn-{token}     — extra size/style for a specific marker type
+     .mde-syn-reveal      — added when cursor is inside the range (always shows)
+
+   Syntax visibility (hidden / muted / visible) is driven by the
+   data-syn="…" attribute on the editor container. Only the three rules
+   under "Syntax visibility modes" need changing to affect all markers.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+
+/* ─── Compact variant (canvas blocks) ──────────────────────────────────────
+   The same editor, densified: no scroll padding, tighter leading, and a font
+   size in `em` so it inherits the canvas block's font-scale (resize-to-fit)
+   instead of the fixed 14px. Higher specificity than the module's default. */
+.mde-compact .cm-editor .cm-scroller {
+  padding: 0 2px;
+  font-size: 1em;
+  line-height: 1.35;
+}
+.mde-compact .cm-editor .cm-content {
+  padding: 0;
+}
+.mde-compact .cm-editor .cm-activeLine {
+  background: transparent;
+}
+
+
+/* ─── Headings ─────────────────────────────────────────────────────────────
+   # H1   ## H2   ### H3   #### H4
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-h1 { font-size: 1.75rem; font-weight: 600; color: #f8fafc; line-height: 1.3; }
+.mde-h2 { font-size: 1.4rem;  font-weight: 600; color: #f1f5f9; line-height: 1.35; }
+.mde-h3 { font-size: 1.2rem;  font-weight: 600; color: #e2e8f0; line-height: 1.4; }
+.mde-h4 { font-size: 1rem;    font-weight: 600; color: #cbd5e1; }
+
+/* Heading syntax markers (the # chars) match the heading's font size */
+.mde-syn-h1 { font-size: 1.75rem; font-weight: 600; }
+.mde-syn-h2 { font-size: 1.4rem;  font-weight: 600; }
+.mde-syn-h3 { font-size: 1.2rem;  font-weight: 600; }
+.mde-syn-h4 { font-size: 1rem;    font-weight: 600; }
+
+
+/* ─── Bold ─────────────────────────────────────────────────────────────────
+   **bold**  or  __bold__
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-bold { color: #5dcaa5; font-weight: 700; }
+
+
+/* ─── Italic ───────────────────────────────────────────────────────────────
+   *italic*  or  _italic_
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-italic { color: #ef9f27; font-style: italic; }
+
+
+/* ─── Inline code ──────────────────────────────────────────────────────────
+   `code`
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-code {
+  color: #7f77dd;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+  font-size: 0.9em;
+  background: rgba(127, 119, 221, 0.12);
+  border-radius: 3px;
+  padding: 0.05em 0.35em;
+}
+
+
+/* ─── Links ────────────────────────────────────────────────────────────────
+   [text](url)
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-link {
+  color: #378add;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: rgba(55, 138, 221, 0.4);
+}
+
+/* When replacement widget renders an anchor, ensure it's styled like links
+    and is non-editable. */
+.mde-link[contenteditable="false"] { cursor: pointer; }
+
+/* The ](url) section — hidden by default, revealed when cursor is inside */
+.mde-url-hidden  { font-size: 0; opacity: 0; display: inline-block; overflow: hidden; }
+.mde-url-visible { color: #475569; font-size: 0.9em; opacity: 0.75; }
+
+/* ─── Link bubble (engine/linkBubble.ts) ──────────────────────────────────
+   Same build as the app's context menu (packages/ui ContextMenu): round
+   icon-only bubbles floating on nothing, over the one card that carries the
+   background, border and shadow. The CodeMirror tooltip frame is erased.   */
+.cm-editor .cm-tooltip.mde-link-bubble {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  /* The pointer crosses this padding from the link to the bubbles. */
+  padding-top: 6px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  font-size: 12px;
+  z-index: 999;
+}
+/* ─── Bubble tree (engine/bubbleTree.ts) ──────────────────────────────────
+   Round icon bubbles; a ⋯ badge on the top-right corner opens a branch of
+   children ABOVE, tied by a line; a title tooltip after a 0.6 s rest. */
+.mde-bt-row { display: flex; gap: 6px; }
+.mde-bt-node { position: relative; display: inline-flex; }
+.mde-bt-bubble {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border, #d4d4d8);
+  background: var(--bg-elevated, #fff);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  color: var(--fg, #18181b);
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.mde-bt-bubble:hover,
+.mde-bt-bubble[aria-pressed="true"],
+.mde-bt-node.is-open > .mde-bt-bubble {
+  border-color: var(--accent, #6366f1);
+  background: color-mix(in srgb, var(--accent, #6366f1) 16%, var(--bg-elevated, #fff));
+}
+.mde-bt-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong, var(--border, #d4d4d8));
+  background: var(--bg-elevated, #fff);
+  color: var(--fg-dim, #52525b);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  z-index: 1;
+}
+.mde-bt-badge:hover,
+.mde-bt-badge[aria-expanded="true"] {
+  background: var(--accent, #6366f1);
+  border-color: var(--accent, #6366f1);
+  color: var(--accent-fg, #fff);
+}
+/* A branch grows above its bubble, starting at its left edge. The 16px gap
+   is the branch's own padding, so the pointer crossing it never lands on the
+   text underneath (and never wakes another link's bubble). */
+.mde-bt-branch {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  padding-bottom: 16px;
+  z-index: 2;
+}
+/* The stem: from the branch's first bubble down to the parent. */
+.mde-bt-branch::after {
+  content: '';
+  position: absolute;
+  left: 17px;
+  bottom: 0;
+  height: 16px;
+  border-left: 1.5px dashed color-mix(in srgb, var(--accent, #6366f1) 60%, transparent);
+}
+/* The one tooltip: a chip placed where it covers no bubble (bubbleTree.ts). */
+.mde-bt { position: relative; }
+.mde-bt-tip {
+  position: absolute;
+  display: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--fg, #18181b);
+  background: var(--bg-elevated, #fff);
+  border: 1px solid var(--border, #d4d4d8);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+  z-index: 4;
+}
+.mde-bt-tip.is-shown { display: block; animation: mde-bt-in 120ms ease-out; }
+.mde-bt-tip.is-feedback {
+  background: var(--accent, #6366f1);
+  border-color: var(--accent, #6366f1);
+  color: var(--accent-fg, #fff);
+}
+@keyframes mde-bt-in { from { opacity: 0; } to { opacity: 1; } }
+
+.mde-link-bubble-card {
+  min-width: 184px;
+  max-width: 280px;
+  box-sizing: border-box;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--bg-elevated, #fff);
+  border: 1px solid var(--border-strong, var(--border, #d4d4d8));
+  border-radius: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  color: var(--fg, #18181b);
+}
+.mde-link-bubble-url {
+  padding: 5px 8px;
+  border-radius: 7px;
+  color: var(--fg-dim, #52525b);
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mde-link-bubble-url:hover { background: var(--bg, #f4f4f5); color: var(--fg, #18181b); }
+.mde-link-bubble-form { display: flex; flex-direction: column; gap: 6px; padding: 4px; min-width: 240px; }
+.mde-link-bubble-field { display: flex; flex-direction: column; gap: 3px; }
+.mde-link-bubble-label {
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: var(--fg-faint, #a1a1aa);
+}
+.mde-link-bubble-input {
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border, #d4d4d8);
+  background: var(--bg, #fff);
+  color: var(--fg, #18181b);
+  outline: none;
+}
+.mde-link-bubble-input:focus { border-color: var(--accent, #6366f1); }
+.mde-link-bubble-actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 2px; }
+.mde-link-bubble-action {
+  font: inherit;
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border, #d4d4d8);
+  background: transparent;
+  color: var(--fg, #18181b);
+  cursor: pointer;
+}
+.mde-link-bubble-action:hover { background: var(--bg, #f4f4f5); }
+.mde-link-bubble-action-primary {
+  border-color: var(--accent, #6366f1);
+  background: var(--accent, #6366f1);
+  color: var(--accent-fg, #fff);
+}
+.mde-link-bubble-action-primary:hover { background: color-mix(in srgb, var(--accent, #6366f1) 85%, #000); }
+
+
+/* ─── Blockquote ───────────────────────────────────────────────────────────
+   > quoted text
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-bq { color: #94a3b8; font-style: italic; }
+
+
+/* ─── Syntax markers ───────────────────────────────────────────────────────
+   All syntax characters share class  .mde-syn  so visibility is controlled
+   from ONE place using the data-syn attribute on the container element.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Base colour (applies in all modes) */
+/* Base colour for all syntax markers */
+.mde-syn { color: #64748b; opacity: 0.5; }
+
+/* pretty mode — hide all syntax markers by default unless cursor is inside */
+[data-rich="false"] .mde-syn:not(.mde-syn-reveal) {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  display: inline-block !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+}
+
+/* pretty mode — marker is hidden by default */
+.mde-syn.mde-syn-pretty {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  width: 0 !important;
+  overflow: hidden !important;
+  display: inline-block !important;
+  opacity: 0 !important;
+}
+
+/* reveal — cursor is on this line; always show, overrides mde-syn-pretty */
+.mde-syn.mde-syn-reveal {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  width: auto        !important;
+  overflow: visible  !important;
+  display: inline    !important;
+  opacity: 1         !important;
+}
+
+
+/* ─── Bullet widget ────────────────────────────────────────────────────────
+   Replaces the  -  list marker in pretty mode with a styled dot
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-bullet {
+  color: #64748b;
+  margin-right: 3px;
+  user-select: none;
+  cursor: default;
+}
+
+/* Toggle which bullet glyph is shown depending on editor mode.
+    The MarkdownEditor sets `data-rich="true|false"` on the editor container.
+    - data-rich="true": show raw marker (e.g. `-`)
+    - data-rich="false": show pretty dot (●)
+*/
+[data-rich="true"] .mde-bullet-dot  { display: none; }
+[data-rich="true"] .mde-bullet-raw  { display: inline; }
+[data-rich="false"] .mde-bullet-dot { display: inline; }
+[data-rich="false"] .mde-bullet-raw { display: none; }
+
+
+/* ─── Horizontal rule widget ───────────────────────────────────────────────
+   ---  or  ***  or  ___
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-hr {
+  display: block;
+  width: 100%;
+  height: 1px;
+  background: rgba(100, 116, 139, 0.35);
+  margin: 6px 0;
+}
+
+
+/* ─── Image widget ─────────────────────────────────────────────────────────
+   ![alt](src)
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-image             { max-width: 100%; border-radius: 6px; display: block; margin: 4px 0; }
+.mde-image-placeholder { opacity: 0.4; }
+/* Pretty caption shown inside the widget (non-editable) */
+.mde-image-caption {
+  display: block;
+  color: #64748b;
+  font-size: 0.85em;
+  margin-top: 2px;
+}
+
+/* ─── Image raw text (the actual editable `![alt](src)` in the document) ─────────
+   The raw markdown sits in the DOM at all times (never replaced).
+   By default it is invisible so the pretty widget is shown cleanly.
+   CSS reveals it when the line is hovered / selected / in rich mode,
+   allowing the user to click into it and edit the text directly.
+   ─────────────────────────────────────────────────────────────────────── */
+.mde-image-raw-text {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  user-select: none !important;
+  opacity: 0 !important;
+  display: inline-block !important;
+  overflow: hidden !important;
+  color: transparent !important;
+}
+
+/* Reveal raw text in rich mode — hide pretty caption to avoid duplication */
+[data-rich="true"] .mde-image-raw-text {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  user-select: text !important;
+  opacity: 1 !important;
+  display: block !important;
+  overflow: visible !important;
+  color: #64748b !important;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+[data-rich="true"] .mde-image-caption { display: none !important; }
+
+/* Reveal raw text on hover or selection — this is what makes it editable */
+.cm-line.mde-line-selected .mde-image-raw-text {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  user-select: text !important;
+  opacity: 1 !important;
+  display: block !important;
+  overflow: visible !important;
+  color: #64748b !important;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace;
+}
+/* Hide pretty caption when the raw text is shown (avoid duplication) */
+.cm-line.mde-line-selected .mde-image-caption { display: none !important; }
+
+/* ─── Reveal on the caret's line ────────────────────────────────────────── */
+/* Refined by default: hovering shows NOTHING raw (the raw markdown is the
+   "Ver markdown" switch — rawMarkdown.ts). Only the line you are writing on
+   shows its markers — headings, bold, italic, code, quote, list markers — so
+   you can see what you are editing. The [data-rich="false"] prefix bumps
+   specificity above the pretty-mode hide rule regardless of source order. */
+[data-rich="false"] .cm-line.mde-line-selected .mde-syn,
+.cm-line.mde-line-selected .mde-syn.mde-syn-pretty {
+   font-size: inherit !important;
+   line-height: inherit !important;
+   width: auto !important;
+   overflow: visible !important;
+   display: inline !important;
+   opacity: 1 !important;
+}
+
+/* ─── List "+ new" button ───────────────────────────────────────────────────
+   Rendered below the last item of a list when the caret is anywhere in it.
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-list-add {
+  user-select: none;
+  padding: 1px 0 2px;
+}
+.mde-list-add-btn {
+  appearance: none;
+  border: 1px dashed rgba(100, 116, 139, 0.35);
+  background: transparent;
+  color: #64748b;
+  border-radius: 5px;
+  padding: 1px 8px;
+  font-size: 0.8em;
+  line-height: 1.4;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: opacity 0.12s, color 0.12s, border-color 0.12s, background 0.12s;
+}
+.mde-list-add-btn:hover {
+  opacity: 1;
+  color: #cbd5e1;
+  border-color: rgba(100, 116, 139, 0.6);
+  background: rgba(100, 116, 139, 0.12);
+}
+[data-postit] .mde-list-add-btn { color: #78716c; border-color: rgba(0,0,0,0.25); }
+[data-postit] .mde-list-add-btn:hover { color: #1c1917; background: rgba(0,0,0,0.06); }
+
+
+/* Link widget raw tail — no longer drawn (the link bubble shows the href). */
+.mde-link-raw { display: none; color: #64748b; font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, 'Courier New', monospace; margin-left: 6px; font-size: 0.9em; }
+.cm-line.mde-line-selected .mde-link-raw { display: inline !important; }
+
+
+
+/* ─── Fenced code blocks ───────────────────────────────────────────────────
+   Line decorations applied per .cm-line make the block look like a single
+   container. First/last lines carry the border-radius; all share the bg/border.
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-codeblock-line {
+  background: rgba(30, 30, 30, 0.6) !important;
+  border-left:  1px solid rgba(100, 116, 139, 0.3) !important;
+  border-right: 1px solid rgba(100, 116, 139, 0.3) !important;
+  padding-left:  16px !important;
+  padding-right: 16px !important;
+  position: relative !important;
+}
+.mde-codeblock-line-first {
+  border-top: 1px solid rgba(100, 116, 139, 0.3) !important;
+  border-top-left-radius:  8px !important;
+  border-top-right-radius: 8px !important;
+  /* Slim fence line — less vertical padding, smaller text */
+  padding-top:    4px !important;
+  padding-bottom: 4px !important;
+  font-size: 0.78em !important;
+  color: #64748b !important;
+}
+.mde-codeblock-line-last {
+  border-bottom: 1px solid rgba(100, 116, 139, 0.3) !important;
+  border-bottom-left-radius:  8px !important;
+  border-bottom-right-radius: 8px !important;
+  padding-top:    4px !important;
+  padding-bottom: 4px !important;
+  font-size: 0.78em !important;
+  color: #64748b !important;
+}
+
+/* Copy button — absolutely positioned to the right of the fence line */
+.mde-codeblock-copy {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 3px 5px !important;
+  background: rgba(100, 116, 139, 0.15) !important;
+  border: 1px solid rgba(100, 116, 139, 0.25) !important;
+  border-radius: 4px !important;
+  color: #64748b !important;
+  cursor: pointer !important;
+  opacity: 0 !important;
+  transition: opacity 0.15s, color 0.15s !important;
+  line-height: 1 !important;
+  font-size: 1rem !important; /* reset from fence line 0.78em */
+  user-select: none !important;
+}
+/* Show copy button when ANY line of the block is hovered */
+.mde-codeblock-line-first.mde-codeblock-hover .mde-codeblock-copy,
+.mde-codeblock-line-last.mde-codeblock-hover  .mde-codeblock-copy {
+  opacity: 1 !important;
+}
+.mde-codeblock-copy:hover {
+  color: #cbd5e1 !important;
+  background: rgba(100, 116, 139, 0.3) !important;
+}
+.mde-codeblock-copy-done {
+  color: #4ade80 !important;
+  border-color: rgba(74, 222, 128, 0.4) !important;
+  opacity: 1 !important;
+}
+
+/* ─── Unpaired fenced code blocks (error state) ─────────────────────────── */
+.mde-codeblock-error-marker {
+  color: rgba(220, 38, 38, 0.95) !important;
+  background: rgba(220, 38, 38, 0.15) !important;
+  text-decoration: underline wavy rgba(220, 38, 38, 0.85) !important;
+  font-weight: 600 !important;
+}
+
+/* ─── Post-it mode text overrides ──────────────────────────────────────────
+   Applied via data-postit="color" on the container wrapping MarkdownEditor.
+   Light background requires dark text for all tokens.
+   ────────────────────────────────────────────────────────────────────────── */
+[data-postit] .cm-editor  { background: transparent !important; }
+[data-postit] .cm-scroller { background: transparent !important; }
+[data-postit] .cm-content  { color: #1c1917 !important; caret-color: #1c1917 !important; }
+[data-postit] .cm-cursor   { border-left-color: #1c1917 !important; }
+[data-postit] .cm-selectionBackground { background: rgba(0,0,0,0.18) !important; }
+[data-postit] .cm-activeLine { background: rgba(0,0,0,0.05) !important; }
+[data-postit] .cm-placeholder { color: #a8a29e !important; }
+/* Headings */
+[data-postit] .mde-h1 { color: #1c1917 !important; }
+[data-postit] .mde-h2 { color: #292524 !important; }
+[data-postit] .mde-h3 { color: #44403c !important; }
+[data-postit] .mde-h4 { color: #57534e !important; }
+/* Inline styles */
+[data-postit] .mde-bold   { color: #5b21b6 !important; }
+[data-postit] .mde-italic { color: #b45309 !important; }
+[data-postit] .mde-code   { color: #4f46e5 !important; background: rgba(79,70,229,0.1) !important; }
+[data-postit] .mde-bq     { color: #57534e !important; }
+[data-postit] .mde-link   { color: #1d4ed8 !important; }
+/* Syntax markers */
+[data-postit] .mde-syn         { color: #a8a29e !important; opacity: 1 !important; }
+[data-postit] .mde-syn-h1      { font-size: 1.75rem !important; }
+[data-postit] .mde-syn-h2      { font-size: 1.4rem  !important; }
+[data-postit] .mde-syn-h3      { font-size: 1.2rem  !important; }
+[data-postit] .mde-bullet-dot  { color: #78716c !important; }
+/* Code block */
+[data-postit] .mde-codeblock-line { background: rgba(0,0,0,0.07) !important; border-color: rgba(0,0,0,0.15) !important; }
+
+
+/* ─── Checkbox widget ──────────────────────────────────────────────────────
+   - [ ] unchecked   - [x] checked
+   ────────────────────────────────────────────────────────────────────────── */
+.mde-checkbox {
+  width: 0.85em;
+  height: 0.85em;
+  accent-color: var(--accent, #6366f1);
+  cursor: pointer;
+  vertical-align: middle;
+  margin-right: 0.35em;
+  position: relative;
+  top: -0.05em;
+}
+
+.mde-task {
+  user-select: none;
+  cursor: default;
+}
+
+/* `- [x]` — completed item text */
+.mde-task-done {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+
+/* ─── Context menu for code block dock ----------------------------------- */
+.mde-codeblock-contextmenu {
+  position: fixed;
+  z-index: 99999;
+  background: #0b1220;
+  border: 1px solid rgba(100,116,139,0.2);
+  box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+  color: #cbd5e1;
+  padding: 6px 6px;
+  border-radius: 6px;
+  min-width: 160px;
+  font-size: 13px;
+}
+.mde-codeblock-contextmenu-item {
+  padding: 8px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.mde-codeblock-contextmenu-item:hover {
+  background: rgba(100,116,139,0.14);
+  color: #f8fafc;
+}
+
+/* ── Instance links ────────────────────────────────────────────────────────
+   `[Noa](mural:contact/c-8f2a)` — see MARKDOWN.md § Extension 3. The editor
+   owns the BOX; whatever the host renders inside it owns the rest, so these
+   rules stop at the frame and never dictate the content's type or colour. */
+
+.mde-instance-card {
+  /* Shrink-wraps its content: a card is as wide as the thing inside it, not as
+     wide as the paragraph it replaced. */
+  display: inline-block;
+  max-width: 100%;
+  margin: 6px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  /* A card is a thing, not text: it never inherits the paragraph's rhythm. */
+  line-height: normal;
+  cursor: default;
+}
+
+/* No renderer installed: the card degrades to the label the markdown carries. */
+.mde-instance-card.is-plain {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--fg-dim);
+}
+
+.mde-instance-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--fg);
+  font-size: 0.9em;
+  vertical-align: baseline;
+  cursor: pointer;
+}
+
+/* The caret is inside the link: the markdown itself, dimmed but editable. */
+.mde-instance-raw {
+  color: var(--fg-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+}
+
+/* ── Block widgets (DocumentSurface) ────────────────────────────────────────
+   A run of widget lines is one block element the host fills. It is not text:
+   no caret, no line styling, its own vertical rhythm. */
+.mde-block-widget {
+  display: block;
+  margin: 8px 0;
+  user-select: none;
+}
+.mde-block-widget:empty {
+  min-height: 24px;
+}
+/* A document surface reads as prose: no per-line hover chrome. */
+[data-surface="document"] .cm-line.mde-line-hover {
+  background: transparent;
+}
+
+/* ── The document surface container ────────────────────────────────────────
+   Plain CSS (no module) so the host's tsconfig needs no css typings: the
+   surface grows with its content and scrolls with the page around it. */
+.mde-document {
+  display: block;
+  position: relative;
+  /* Room for the block handles (see below). */
+  padding-left: 22px;
+}
+.mde-document .cm-editor {
+  height: auto;
+  background: transparent;
+  outline: none !important;
+}
+.mde-document .cm-scroller {
+  overflow: visible;
+  font-size: var(--doc-font-size, 15px);
+  line-height: var(--doc-leading, 1.7);
+  color: var(--fg);
+}
+/* Headings on the document surface follow the shared type scale, so what is
+   written reads at the size it will be published. */
+.mde-document .mde-h1, .mde-document .mde-syn-h1 { font-size: var(--doc-h1, 1.9em); line-height: var(--doc-heading-leading, 1.25); color: var(--fg); }
+.mde-document .mde-h2, .mde-document .mde-syn-h2 { font-size: var(--doc-h2, 1.5em); line-height: var(--doc-heading-leading, 1.25); color: var(--fg); }
+.mde-document .mde-h3, .mde-document .mde-syn-h3 { font-size: var(--doc-h3, 1.2em); line-height: var(--doc-heading-leading, 1.25); color: var(--fg); }
+.mde-document .mde-h4, .mde-document .mde-syn-h4 { font-size: var(--doc-h4, 1em); color: var(--fg); }
+/* The blank line between blocks is paragraph spacing, not a line of text. */
+.mde-document .cm-line:empty,
+.mde-document .cm-line:has(> br:only-child) { line-height: var(--doc-block-gap, 0.9em); min-height: var(--doc-block-gap, 0.9em); }
+.mde-document .cm-content {
+  padding: 0;
+  caret-color: var(--accent);
+}
+.mde-document .cm-cursor {
+  border-left-color: var(--accent);
+  border-left-width: 2px;
+}
+.mde-document .cm-selectionBackground {
+  background: color-mix(in srgb, var(--accent) 18%, transparent) !important;
+}
+.mde-document .cm-focused .cm-selectionBackground {
+  background: color-mix(in srgb, var(--accent) 24%, transparent) !important;
+}
+.mde-document .cm-gutters {
+  display: none;
+}
+.mde-document .cm-placeholder {
+  color: var(--fg-faint);
+  font-style: italic;
+}
+
+/* ── Block handles (DocumentSurface) ────────────────────────────────────────
+   The gutter is the only chrome a block has: a `⠿` that appears on hover and
+   moves the block. Gutters are otherwise hidden on every surface. */
+.mde-document .cm-gutters {
+  display: flex;
+  background: transparent;
+  border: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+.mde-document .cm-gutter.mde-block-gutter {
+  width: 22px;
+  min-width: 22px;
+}
+.mde-document .cm-gutterElement {
+  overflow: visible;
+}
+.mde-block-handle {
+  width: 18px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fg-faint);
+  font-size: 12px;
+  line-height: 1;
+  cursor: grab;
+  opacity: 0;
+  transition: opacity 120ms;
+  user-select: none;
+  touch-action: none;
+}
+.mde-document:hover .mde-block-handle {
+  opacity: 0.55;
+}
+.mde-block-handle:hover {
+  opacity: 1 !important;
+  color: var(--fg);
+}
+.mde-block-dragging {
+  cursor: grabbing;
+}
+.mde-block-dragging .cm-content {
+  user-select: none;
+}
+.mde-block-drop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 5;
+}
