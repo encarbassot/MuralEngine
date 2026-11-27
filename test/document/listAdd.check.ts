@@ -22,8 +22,8 @@ for (const key of ['window', 'document', 'navigator', 'HTMLElement', 'Element', 
 
 const { EditorView } = await import('@codemirror/view')
 const { EditorSelection } = await import('@codemirror/state')
-const { createEditorState } = await import('../src/engine/createEditorState.ts')
-const { markdownKeymap } = await import('../src/engine/keymaps.ts')
+const { createEditorState } = await import('../../src/document/engine/createEditorState.ts')
+const { markdownKeymap } = await import('../../src/document/engine/keymaps.ts')
 
 let failures = 0
 function eq(name: string, got: unknown, want: unknown) {
@@ -49,7 +49,7 @@ const caretLineOf = (view: InstanceType<typeof EditorView>) =>
   view.state.doc.lineAt(view.state.selection.main.head).number
 
 const pressEnter = (view: InstanceType<typeof EditorView>) => {
-  for (const b of markdownKeymap.filter((k: { key?: string }) => k.key === 'Enter')) if (b.run(view)) return
+  for (const b of markdownKeymap.filter((k: { key?: string }) => k.key === 'Enter')) if (b.run?.(view)) return
 }
 
 // ── The rule: never on a line the caret is in ────────────────────────────────

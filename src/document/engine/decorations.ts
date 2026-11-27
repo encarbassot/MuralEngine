@@ -56,6 +56,7 @@ import {
 } from './instance'
 import { blockWidgetsActive } from './blockWidgets'
 import { linkHref } from './links'
+import { et } from '../strings'
 
 // ─── Public config ────────────────────────────────────────────────────────
 
@@ -330,8 +331,8 @@ class ListAddWidget extends WidgetType {
     const btn = document.createElement('button')
     btn.type = 'button'
     btn.className = 'mde-list-add-btn'
-    btn.textContent = '+ new'
-    btn.title = 'Add item'
+    btn.textContent = et('newItem')
+    btn.title = et('addItem')
     btn.addEventListener('mousedown', (e) => {
       e.preventDefault()
       e.stopPropagation()
@@ -356,8 +357,8 @@ class CodeBlockCopyWidget extends WidgetType {
     const btn = document.createElement('button')
     btn.className = `mde-codeblock-copy mde-codeblock-copy-${this.role}`
     btn.contentEditable = 'false'
-    btn.setAttribute('aria-label', 'Copy code')
-    btn.title = 'Copy code'
+    btn.setAttribute('aria-label', et('copyCode'))
+    btn.title = et('copyCode')
     btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`
     btn.addEventListener('mousedown', (e) => {
       e.preventDefault()
@@ -379,14 +380,14 @@ class CodeBlockCopyWidget extends WidgetType {
       const checkSvg = `<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"20 6 9 17 4 12\"/></svg>`
 
       openCodeBlockContextMenu(e.clientX, e.clientY, [
-        { label: 'Copy block content', action: () => {
+        { label: et('copyBlockContent'), action: () => {
           navigator.clipboard.writeText(this.content).then(() => {
             btn.innerHTML = checkSvg
             btn.classList.add('mde-codeblock-copy-done')
             setTimeout(() => { btn.innerHTML = copySvg; btn.classList.remove('mde-codeblock-copy-done') }, 1500)
           })
         }},
-        { label: 'Copy fenced block', action: () => {
+        { label: et('copyFencedBlock'), action: () => {
           const fenced = '```\n' + this.content + '\n```'
           navigator.clipboard.writeText(fenced).then(() => {
             btn.innerHTML = checkSvg
@@ -394,7 +395,7 @@ class CodeBlockCopyWidget extends WidgetType {
             setTimeout(() => { btn.innerHTML = copySvg; btn.classList.remove('mde-codeblock-copy-done') }, 1500)
           })
         }},
-        { label: 'Cancel', action: () => {/* noop */} },
+        { label: et('cancel'), action: () => {/* noop */} },
       ])
     })
     return btn

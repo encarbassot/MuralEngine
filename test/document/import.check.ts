@@ -5,10 +5,10 @@
 // ZIP of XML, and a hand-built one (stored, uncompressed) exercises the same
 // reader a real file does, while staying readable in the diff.
 
-import { importDocument, decodeText, isProbablyText } from '../src/import/index.ts'
-import { docxToMarkdown } from '../src/import/docx.ts'
-import { odtToMarkdown } from '../src/import/odt.ts'
-import { rtfToMarkdown } from '../src/import/rtf.ts'
+import { importDocument, decodeText, isProbablyText } from '../../src/document/import/index.ts'
+import { docxToMarkdown } from '../../src/document/import/docx.ts'
+import { odtToMarkdown } from '../../src/document/import/odt.ts'
+import { rtfToMarkdown } from '../../src/document/import/rtf.ts'
 
 let failures = 0
 function eq(name: string, got: unknown, want: unknown) {

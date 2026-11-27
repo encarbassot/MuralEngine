@@ -28,12 +28,12 @@ g.cancelAnimationFrame = (id: number) => clearTimeout(id)
 const { EditorView } = await import('@codemirror/view')
 const { EditorSelection } = await import('@codemirror/state')
 const { cursorCharRight } = await import('@codemirror/commands')
-const { createEditorState } = await import('../src/engine/createEditorState.ts')
-const { segments, getSegments } = await import('../src/engine/segments.ts')
-const { blockWidgets, widgetRuns } = await import('../src/engine/blockWidgets.ts')
-const { docKeymap } = await import('../src/engine/docKeymap.ts')
-const { pushRemoteDoc } = await import('../src/engine/remote.ts')
-const { moveBlock } = await import('../src/engine/blockDrag.ts')
+const { createEditorState } = await import('../../src/document/engine/createEditorState.ts')
+const { segments, getSegments } = await import('../../src/document/engine/segments.ts')
+const { blockWidgets, widgetRuns } = await import('../../src/document/engine/blockWidgets.ts')
+const { docKeymap } = await import('../../src/document/engine/docKeymap.ts')
+const { pushRemoteDoc } = await import('../../src/document/engine/remote.ts')
+const { moveBlock } = await import('../../src/document/engine/blockDrag.ts')
 
 let failures = 0
 function ok(name: string, pass: boolean, detail?: unknown) {

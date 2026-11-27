@@ -27,8 +27,8 @@ R.getBoundingClientRect = () => ({ left: 0, right: 0, top: 0, bottom: 0, width: 
 
 const { EditorView } = await import('@codemirror/view')
 const { undo } = await import('@codemirror/commands')
-const { createEditorState } = await import('../src/engine/createEditorState.ts')
-const { findBareUrls, formatLink, parseLink, linkHref, linkLabel } = await import('../src/engine/links.ts')
+const { createEditorState } = await import('../../src/document/engine/createEditorState.ts')
+const { findBareUrls, formatLink, parseLink, linkHref, linkLabel } = await import('../../src/document/engine/links.ts')
 
 let failures = 0
 function eq(name: string, got: unknown, want: unknown) {

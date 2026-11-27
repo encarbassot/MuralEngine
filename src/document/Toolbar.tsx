@@ -4,6 +4,7 @@
 
 import type { EditorView } from '@codemirror/view'
 import { EditorSelection } from '@codemirror/state'
+import { et } from './strings'
 
 // ── Editor command helpers (operate on the live EditorView) ──────────────────
 
@@ -59,15 +60,15 @@ export function Toolbar({ editorRef, rich, onToggleRich, showRichToggle = true }
   }
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderBottom: '1px solid var(--border)' }}>
-      <TBtn title="Bold" onClick={run((v) => wrapSelection(v, '**'))}><strong>B</strong></TBtn>
-      <TBtn title="Italic" onClick={run((v) => wrapSelection(v, '*'))}><em>I</em></TBtn>
-      <TBtn title="Code" onClick={run((v) => wrapSelection(v, '`'))}>{'</>'}</TBtn>
-      <TBtn title="Bullet list" onClick={run((v) => prefixLines(v, '- '))}>•</TBtn>
-      <TBtn title="Heading" onClick={run((v) => prefixLines(v, '# '))}>H</TBtn>
+      <TBtn title={et('bold')} onClick={run((v) => wrapSelection(v, '**'))}><strong>B</strong></TBtn>
+      <TBtn title={et('italic')} onClick={run((v) => wrapSelection(v, '*'))}><em>I</em></TBtn>
+      <TBtn title={et('code')} onClick={run((v) => wrapSelection(v, '`'))}>{'</>'}</TBtn>
+      <TBtn title={et('bulletList')} onClick={run((v) => prefixLines(v, '- '))}>•</TBtn>
+      <TBtn title={et('heading')} onClick={run((v) => prefixLines(v, '# '))}>H</TBtn>
       {showRichToggle && onToggleRich ? (
         <>
           <div style={{ flex: 1 }} />
-          <TBtn title={rich ? 'Hide markdown syntax' : 'Show markdown syntax'} onClick={onToggleRich} active={rich}>
+          <TBtn title={rich ? et('hideSyntax') : et('showSyntax')} onClick={onToggleRich} active={rich}>
             {rich ? '⟨⟩' : '¶'}
           </TBtn>
         </>

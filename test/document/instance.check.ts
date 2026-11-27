@@ -9,7 +9,7 @@ import {
   formatInstanceLink,
   matchInstanceLine,
   parseInstanceHref,
-} from '../src/engine/instance.ts'
+} from '../../src/document/engine/instance.ts'
 
 let failures = 0
 function eq(name: string, got: unknown, want: unknown) {

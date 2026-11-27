@@ -23,6 +23,7 @@ import { syntaxTree } from '@codemirror/language'
 import { parseInstanceHref } from './instance'
 import { formatLink, linkHref, parseLink } from './links'
 import { createBubbleTree } from './bubbleTree'
+import { et } from '../strings'
 
 interface Bubble {
   from: number
@@ -134,7 +135,7 @@ function createBubble(view: EditorView): TooltipView {
   const tree = createBubbleTree([
     {
       id: 'open',
-      title: 'Abrir enlace',
+      title: et('openLink'),
       icon: EXTERNAL,
       onSelect: () => {
         const { link } = current()
@@ -143,42 +144,42 @@ function createBubble(view: EditorView): TooltipView {
     },
     {
       id: 'copy',
-      title: 'Copiar dirección del enlace',
+      title: et('copyLinkAddress'),
       icon: COPY,
       onSelect: () => {
         const { link } = current()
         if (!link) return
         copyText(linkHref(link.href))
-        return 'Dirección copiada'
+        return et('addressCopied')
       },
       children: [
         {
           id: 'copy-text',
-          title: 'Copiar texto del enlace',
+          title: et('copyLinkText'),
           icon: TEXT,
           onSelect: () => {
             const { link } = current()
             if (!link) return
             copyText(link.label)
-            return 'Texto copiado'
+            return et('textCopied')
           },
         },
         {
           id: 'copy-markdown',
-          title: 'Copiar como markdown',
+          title: et('copyMarkdown'),
           icon: HASH,
           onSelect: () => {
             const { source } = current()
             if (!source) return
             copyText(source)
-            return 'Markdown copiado'
+            return et('markdownCopied')
           },
         },
       ],
     },
     {
       id: 'share',
-      title: 'Compartir enlace',
+      title: et('shareLink'),
       icon: SHARE,
       onSelect: () => {
         const { link } = current()
@@ -190,12 +191,12 @@ function createBubble(view: EditorView): TooltipView {
           return
         }
         copyText(url)
-        return 'Dirección copiada'
+        return et('addressCopied')
       },
     },
     ...(editable ? [{
       id: 'edit',
-      title: 'Editar enlace',
+      title: et('editLink'),
       icon: PEN,
       onSelect: () => {
         const { b } = current()

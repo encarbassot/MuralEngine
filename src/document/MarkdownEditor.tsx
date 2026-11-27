@@ -47,7 +47,8 @@ import { createEditorState, readOnlyCompartment, readOnlyExtension } from './eng
 import { decoConfigCompartment, makeDecoExtension } from './engine/decorations'
 import { Toolbar } from './Toolbar'
 import { useRawMarkdown } from './rawMarkdown'
-import styles from './MarkdownEditor.module.css'
+import { setEditorLang, type Lang } from './strings'
+import './MarkdownEditor.css'
 import './editor.css'
 
 export interface MarkdownEditorProps {
@@ -77,6 +78,8 @@ export interface MarkdownEditorProps {
    * `value` is only the text it started from.
    */
   syncValue?: boolean
+  /** The language of the editor's own controls (toolbar, link bubble, widgets). Default 'es'. */
+  lang?: Lang
 }
 
 export function MarkdownEditor({
@@ -93,7 +96,10 @@ export function MarkdownEditor({
   editorRef,
   extensions,
   syncValue = true,
+  lang = 'es',
 }: MarkdownEditorProps) {
+  // Before the first widget is built (they read it when they render).
+  setEditorLang(lang)
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   // Keep onChange in a ref so that the editor listener never captures a stale closure
@@ -189,7 +195,7 @@ export function MarkdownEditor({
   }, [rich])
 
   const wrapped = actionBar !== 'none' || aspectRatio != null
-  const surfaceCls = [styles.editor, density === 'compact' && 'mde-compact', className]
+  const surfaceCls = ['mde-editor', density === 'compact' && 'mde-compact', className]
     .filter(Boolean)
     .join(' ')
 

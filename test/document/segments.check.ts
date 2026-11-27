@@ -7,7 +7,7 @@
 
 import { EditorState } from '@codemirror/state'
 import { history, undo, redo } from '@codemirror/commands'
-import { segments, segmentText, getSegments, setSegmentIds } from '../src/engine/segments.ts'
+import { segments, segmentText, getSegments, setSegmentIds } from '../../src/document/engine/segments.ts'
 
 let failures = 0
 function eq(name: string, got: unknown, want: unknown) {

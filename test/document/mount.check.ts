@@ -32,7 +32,7 @@ g.requestAnimationFrame = (cb: (t: number) => void) => setTimeout(() => cb(Date.
 g.cancelAnimationFrame = (id: number) => clearTimeout(id)
 
 const { EditorView } = await import('@codemirror/view')
-const { createEditorState } = await import('../src/engine/createEditorState.ts')
+const { createEditorState } = await import('../../src/document/engine/createEditorState.ts')
 
 let failures = 0
 function ok(name: string, pass: boolean) {

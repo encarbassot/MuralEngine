@@ -3,7 +3,7 @@
 //
 // The string layer only. noteLinks.ts applies the plan on Cmd+click.
 
-import { planPromotion } from '../src/engine/promote.ts'
+import { planPromotion } from '../../src/document/engine/promote.ts'
 
 let failures = 0
 function eq(name: string, got: unknown, want: unknown) {

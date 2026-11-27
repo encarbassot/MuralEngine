@@ -1,10 +1,14 @@
 {
   "name": "mural-engine",
   "version": "0.0.0",
-  "description": "Un solo motor para documentos, murales, dashboards y landings: texto plano con ids, tramos deducidos, kinds con herencia e hidratación con permisos.",
+  "description": "Un solo motor para documentos, murales, dashboards y landings: texto plano con ids, tramos deducidos, kinds con herencia e hidratación con permisos. Y el editor de documento (CodeMirror 6) que usan Notas, Murales y los artículos del CMS.",
   "license": "MIT",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "**/*.css",
+    "./dist/document/*.js",
+    "./dist/document/**/*.js"
+  ],
   "files": [
     "dist",
     "docs",
@@ -23,13 +27,32 @@
     "./react": {
       "types": "./dist/react/index.d.ts",
       "import": "./dist/react/index.js"
+    },
+    "./document": {
+      "types": "./dist/document/index.d.ts",
+      "import": "./dist/document/index.js"
+    },
+    "./document/syntax": {
+      "types": "./dist/document/syntax.d.ts",
+      "import": "./dist/document/syntax.js"
+    },
+    "./document/buffer": {
+      "types": "./dist/document/buffer.d.ts",
+      "import": "./dist/document/buffer.js"
+    },
+    "./document/article": {
+      "types": "./dist/document/article/index.d.ts",
+      "import": "./dist/document/article/index.js"
     }
   },
   "scripts": {
     "build": "tsup",
+    "prepare": "tsup",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check": "node scripts/check.mjs",
+    "demo": "vite --config demo/vite.config.ts"
   },
   "peerDependencies": {
     "react": ">=18"
@@ -47,10 +70,25 @@
     "react-dom": "^18.3.1",
     "tsup": "^8.3.5",
     "typescript": "^5.6.3",
-    "vitest": "^2.1.8"
+    "vitest": "^2.1.8",
+    "jsdom": "^25.0.1",
+    "tsx": "^4.22.0",
+    "@types/jsdom": "^21.1.7",
+    "vite": "^7.3.5",
+    "@vitejs/plugin-react": "^5.2.0"
   },
   "repository": {
     "type": "git",
     "url": "https://github.com/encarbassot/MuralEngine"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.18.0",
+    "@codemirror/commands": "^6.6.0",
+    "@codemirror/lang-markdown": "^6.3.0",
+    "@codemirror/language": "^6.10.2",
+    "@codemirror/search": "^6.5.6",
+    "@codemirror/state": "^6.4.1",
+    "@codemirror/view": "~6.38.1",
+    "@lezer/common": "^1.2.1"
   }
 }

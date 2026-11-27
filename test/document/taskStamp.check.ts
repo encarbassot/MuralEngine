@@ -5,9 +5,9 @@
 // CodeMirror half (hiding, atomic ranges, the transaction filter) applies these
 // same functions to changed lines.
 
-import { readDoneStamp, stripDoneStamp, formatDoneStamp } from '../src/engine/stamp.ts'
-import { normalizeDoneStamp } from '../src/engine/taskStamp.ts'
-import { isEmptyTaskLine, matchTaskLine, taskPrefixLike } from '../src/engine/tasks.ts'
+import { readDoneStamp, stripDoneStamp, formatDoneStamp } from '../../src/document/engine/stamp.ts'
+import { normalizeDoneStamp } from '../../src/document/engine/taskStamp.ts'
+import { isEmptyTaskLine, matchTaskLine, taskPrefixLike } from '../../src/document/engine/tasks.ts'
 
 let failures = 0
 function eq(name: string, got: unknown, want: unknown) {
@@ -70,7 +70,7 @@ eq('a stamped item with text is not', isEmptyTaskLine(stamped('- [x] pan')), fal
 // what happens in the editor when the checkbox, a keymap or a keystroke fires.
 
 import { EditorState, EditorSelection } from '@codemirror/state'
-import { taskStamps } from '../src/engine/taskStamp.ts'
+import { taskStamps } from '../../src/document/engine/taskStamp.ts'
 
 const FIXED = new Date('2026-09-12T10:00:00.000Z')
 const state = (doc: string, selection?: number) =>

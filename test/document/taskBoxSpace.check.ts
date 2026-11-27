@@ -6,7 +6,7 @@
 // disappears under the caret — so closing the box types the space too.
 
 import assert from 'node:assert/strict'
-import { taskBoxClose, matchTaskLine } from '../src/engine/tasks'
+import { taskBoxClose, matchTaskLine } from '../../src/document/engine/tasks'
 
 const type = (before: string, after = '') => {
   const insert = taskBoxClose(before, after) ?? ']'

@@ -23,6 +23,8 @@
  * can grow the same tree.
  */
 
+import { et } from '../strings'
+
 const SVG_NS = 'http://www.w3.org/2000/svg'
 
 /** How long the pointer rests on a bubble before its title shows. */
@@ -197,12 +199,12 @@ export function createBubbleTree(nodes: BubbleNode[]): BubbleTreeHandle {
       if (node.children?.length) {
         const badge = el('button', 'mde-bt-badge')
         badge.type = 'button'
-        badge.setAttribute('aria-label', `Más opciones de ${node.title}`)
+        badge.setAttribute('aria-label', et('moreOptionsOf', { name: node.title }))
         badge.setAttribute('aria-expanded', 'false')
         badge.appendChild(lineIcon(MORE, 10))
         badge.addEventListener('mousedown', (e) => e.preventDefault())
         badge.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); toggle() })
-        hover(badge, () => 'Más opciones')
+        hover(badge, () => et('moreOptions'))
         wrap.appendChild(badge)
         entry.badge = badge
       }

@@ -24,6 +24,7 @@ import { docKeymap } from './engine/docKeymap'
 import { blockDrag } from './engine/blockDrag'
 import './editor.css'
 import { useRawMarkdown } from './rawMarkdown'
+import { setEditorLang, type Lang } from './strings'
 
 export interface DocumentSurfaceProps {
   /** The buffer at mount. Later text comes through `pushRemoteDoc`. */
@@ -43,6 +44,8 @@ export interface DocumentSurfaceProps {
   /** Extra host extensions (an updateListener, a theme…). */
   extensions?: Extension[]
   editorRef?: React.MutableRefObject<EditorView | null>
+  /** The language of the editor's own controls. Default 'es'. */
+  lang?: Lang
 }
 
 export function DocumentSurface({
@@ -59,7 +62,9 @@ export function DocumentSurface({
   className,
   extensions,
   editorRef,
+  lang = 'es',
 }: DocumentSurfaceProps) {
+  setEditorLang(lang)
   const containerRef = useRef<HTMLDivElement>(null)
   const viewRef = useRef<EditorView | null>(null)
   const onSegmentsRef = useRef(onSegments)

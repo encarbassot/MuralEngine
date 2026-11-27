@@ -1,4 +1,5 @@
-// Public surface of @muralink/editor — the shared markdown editor primitive.
+// Public surface of mural-engine/document — the ONE document editor (was
+// @muralink/editor in muralink-platform and a copy in muralink-cms kernel/editor).
 // Consumers import only from here; all @codemirror/* internals stay in this package.
 export { MarkdownEditor } from './MarkdownEditor.tsx'
 // "See raw markdown": one per-person switch every editor follows when the host
@@ -63,3 +64,7 @@ export { setNoteLinks, getNoteLinks } from './engine/noteLinks.js'
 export type { NoteLinkProvider } from './engine/noteLinks.js'
 export { planPromotion } from './engine/promote.js'
 export type { Promotion } from './engine/promote.js'
+
+// The editor's own words: ca / es / en (the controls, never the document).
+export { setEditorLang, getEditorLang, EDITOR_LANGS } from './strings.ts'
+export type { Lang as EditorLang } from './strings.ts'
