@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createRegistry, openState, parse, serialize, siteTextDefault, weekLines } from '../src/core/index.js';
-import { MuralLanding, prettyPhone, sitePackage } from '../src/react/index.js';
+import { createRegistry, openState, parse, serialize, siteTextDefault, siteThemeVars, weekLines } from '../src/core/index.js';
+import { MuralLanding, daySlots, prettyPhone, sitePackage } from '../src/react/index.js';
 
 const HOURS = { 0: [['09:00', '19:00']], 1: [['09:00', '19:00']], 2: [['09:00', '19:00']], 3: [['09:00', '19:00']], 4: [['09:00', '19:00']], 5: [['08:00', '14:00']] } as const;
 const SITE = {
@@ -13,7 +13,8 @@ describe('widgets de sitio', () => {
   it('son kinds del motor que SÍ se publican (el widget base no)', () => {
     const reg = createRegistry().use(sitePackage);
     const doc = parse(siteTextDefault('Web'), reg);
-    expect(doc.nodes.map((n) => n.kind)).toEqual(['widget.site-hero', 'widget.site-contact', 'widget.site-social', 'widget.site-hours', 'widget.site-map']);
+    // La ficha estándar: portada y aviso arriba, principal · aside en un split, el formulario al final.
+    expect(doc.nodes.map((n) => n.kind)).toEqual(['widget.site-hero', 'widget.site-notice', 'split', 'widget.site-form']);
     expect(reg.kind('widget.site-map').publish).toBe('keep');
     expect(reg.kind('widget').publish).toBe('drop');
     expect(parse('T\n{{widget:inbox}}', reg).nodes[0]!.kind).toBe('widget');
@@ -39,11 +40,55 @@ describe('widgets de sitio', () => {
   });
 
   it('horario y teléfonos', () => {
-    expect(openState(HOURS, [], new Date(2026, 9, 27, 10, 0))).toEqual({ open: true, text: 'Abierto ahora · hasta las 19:00' });
+    expect(openState(HOURS, [], new Date(2026, 9, 27, 10, 0))).toEqual({ open: true, text: 'Abierto ahora · hasta las 19:00', closesIn: 540 });
+    expect(openState(HOURS, [], new Date(2026, 9, 27, 18, 20))!.text).toBe('Abierto · cierra en 40 min');
     expect(openState(HOURS, [], new Date(2026, 9, 31, 15, 0))!.text).toBe('Cerrado · abre el lunes a las 9:00');
     expect(openState(HOURS, [{ date: '2026-12-08', name: 'Inmaculada' }], new Date(2026, 11, 8, 10))!.text).toBe('Cerrado hoy (Inmaculada) · abre mañana a las 9:00');
     expect(weekLines(HOURS)[6]).toEqual({ day: 6, name: 'domingo', text: 'Cerrado' });
     expect(prettyPhone('34652890583')).toBe('652 89 05 83');
     expect(prettyPhone('938730187')).toBe('938 73 01 87');
   });
+
+  it('ficha estándar: el tier bajo deja fuera galería, reseñas y reservar; pro lo tiene todo', () => {
+    const basic = siteTextDefault('X', { plan: 'basic' });
+    expect(basic).not.toContain('site-gallery');
+    expect(basic).not.toContain('site-booking');
+    expect(basic).toContain('site-services');
+    const pro = siteTextDefault('X', { plan: 'pro' });
+    for (const w of ['site-gallery', 'site-reviews', 'site-booking', 'site-map']) expect(pro).toContain(w);
+    expect(pro.indexOf('{{col}}')).toBeLessThan(pro.indexOf('site-map'));
+  });
+
+  it('servicios (con y sin precio), aviso caducado, mapa con el botón dentro y la línea de hoy', () => {
+    const reg = createRegistry().use(sitePackage);
+    const data = {
+      ...SITE,
+      notice: { text: 'Cerrado por vacaciones', until: '2000-01-01' },
+      services: [{ id: 'a', name: 'Corte', minutes: 30, price: 18 }, { id: 'b', name: 'Color', minutes: 90, price: null }],
+    };
+    const html = renderToStaticMarkup(<MuralLanding text={siteTextDefault('X', { plan: 'pro' })} registry={reg} data={data} />);
+    expect(html).not.toContain('Cerrado por vacaciones');
+    expect(html).toContain('Corte');
+    expect(html).toMatch(/18\s?€/);
+    expect(html).toContain('1 h 30 min');
+    expect(html).toContain('msite-map-go');
+    expect(html).toContain('msite-today');
+  });
+
+  it('huecos de reserva: pasos, duración y lo ya pasado', () => {
+    const monday = new Date(2026, 10, 30);
+    const slots = daySlots(HOURS, [], monday, 60, 30, new Date(2026, 10, 29, 12));
+    expect(slots[0]).toBe('9:00');
+    expect(slots.at(-1)).toBe('18:00');
+    expect(daySlots(HOURS, [], monday, 60, 30, new Date(2026, 10, 30, 17, 0))).toEqual(['18:00']);
+  });
+
+  it('tema: preset y lo cambiado encima', () => {
+    const v = siteThemeVars({ preset: 'lino', colors: { accent: '#8a2be2' }, fonts: { title: 'Fraunces' } });
+    expect(v['--site-bg']).toBe('#f6f1ea');
+    expect(v['--site-accent']).toBe('#8a2be2');
+    expect(v['--site-font-title']).toContain('Fraunces');
+    expect(v['--site-font-body']).toContain('DM Sans');
+  });
 });
+

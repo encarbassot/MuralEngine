@@ -7,7 +7,18 @@
  *   {{widget:site-contact}}   llamar · WhatsApp · email
  *   {{widget:site-social}}    Instagram · TikTok · Facebook · web
  *   {{widget:site-hours}}     la semana, hoy resaltado, los próximos días cerrados
- *   {{widget:site-map}}       vista previa del mapa + «Cómo llegar» + dirección con «abrir en Google Maps»
+ *   {{widget:site-map}}       «Cómo llegar»: el mapa arriba (el botón de texto dentro, al pasar el ratón), la dirección y
+ *                             el horario de hoy en una línea («Abierto · cierra en 40 min»); tocarla abre la semana
+ *   {{widget:site-notice}}    aviso destacado (caduca solo)
+ *   {{widget:site-services}}  los servicios que el negocio enseña (con o sin precio); cada uno se abre para ver el detalle
+ *   {{widget:site-gallery}}   fotos del negocio
+ *   {{widget:site-about}}     «Sobre nosotros»
+ *   {{widget:site-reviews}}   3–4 reseñas elegidas por el negocio, en orden aleatorio, con la nota media
+ *   {{widget:site-booking}}   «Reservar cita»: servicio, día de la semana y huecos (hoy de muestra: acaba en WhatsApp)
+ *   {{widget:site-form}}      un formulario corto al final (hoy acaba en WhatsApp o correo)
+ *
+ * La ficha estándar (`siteTextDefault`) los coloca en un `split` principal · aside: una columna en móvil, dos en ordenador.
+ * Tema: colores y fuentes de título, cuerpo y botones con `siteThemeVars` (core) en el contenedor.
  *
  * A diferencia del `widget` base (datos vivos: no se publica), estos SÍ se publican: solo pintan lo que el sitio ya
  * enseña al público. Quien monta decide qué campos pasa en `data` (nunca más de lo público).
@@ -15,9 +26,9 @@
  *   const registry = createRegistry().use(sitePackage);
  *   <MuralLanding text={text} registry={registry} data={site} />
  */
-import { useInsertionEffect, type ReactNode } from 'react';
+import { useEffect, useInsertionEffect, useMemo, useState, type ReactNode } from 'react';
 import type { KindDef, MuralPackage } from '../core/index.js';
-import { dayKey, openState, weekday, weekLines, type ClosedDay, type SITE_WIDGET_NAMES, type WeekHours } from '../core/index.js';
+import { dayKey, openState, spansOn, toMinutes, weekday, weekLines, type ClosedDay, type SiteWidgetId, type WeekHours } from '../core/index.js';
 import { useMuralData } from './context.js';
 import type { AtomProps } from './kinds.js';
 
@@ -43,7 +54,20 @@ export interface SiteData {
   geo?: { lat: number; lng: number };
   hours?: WeekHours;
   closed?: readonly ClosedDay[];
+  /** Portada: un tercio del alto de la pantalla, recortada por su punto de interés (0–100 %). Sin ella, `photos[0]`. */
+  cover?: { src: string; focal?: { x: number; y: number } };
+  /** Aviso destacado. `until` (YYYY-MM-DD) incluido: pasado ese día no sale. */
+  notice?: { text: string; until?: string };
+  about?: { title?: string; text: string; photo?: string };
+  /** Solo los que el negocio marcó «mostrar en la web». `price: null` = sin precio en la web. */
+  services?: readonly SiteService[];
+  gallery?: readonly { src: string; alt?: string }[];
+  /** La selección guardada (la web baraja y enseña 3–4). */
+  reviews?: readonly { author: string; rating: number; text: string; date?: string }[];
+  reviewsSummary?: { rating: number; count: number; url?: string };
+  booking?: { step?: number; gap?: number; minNotice?: number } & Record<string, unknown>;
 }
+export interface SiteService { id: string; name: string; description?: string; minutes?: number; price?: number | null; photo?: string }
 
 /* ── iconos (trazo 2, 24×24, currentColor) ─────────────────────────────────── */
 
@@ -91,7 +115,7 @@ export const siteLinks = {
 /* ── estilos (se ponen una vez en <head>; se tematizan con --site-*) ─────────── */
 
 export const SITE_CSS = `
-.msite{--_card:var(--site-card,#fffdf9);--_ink:var(--site-ink,#1d1915);--_ink2:var(--site-ink-2,#5f574f);--_line:var(--site-line,#e8e0d6);--_accent:var(--site-accent,#1d1915);--_on:var(--site-on-accent,#fff);--_ok:var(--site-ok,#2e7d4f);--_off:var(--site-off,#b5482f);--_r:var(--site-radius,18px);color:var(--_ink)}
+.msite{font-family:var(--site-font-body,inherit);--_card:var(--site-card,#fffdf9);--_ink:var(--site-ink,#1d1915);--_ink2:var(--site-ink-2,#5f574f);--_line:var(--site-line,#e8e0d6);--_accent:var(--site-accent,#1d1915);--_on:var(--site-on-accent,#fff);--_ok:var(--site-ok,#2e7d4f);--_off:var(--site-off,#b5482f);--_r:var(--site-radius,18px);color:var(--_ink)}
 .msite-card{background:var(--_card);border-radius:var(--_r);overflow:hidden}
 .msite-h{margin:0;padding:14px 16px 4px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--_ink2);display:flex;align-items:center;gap:8px}
 .msite-hero-photos{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--_r)}
@@ -133,6 +157,59 @@ export const SITE_CSS = `
 .msite-map-foot{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px}
 .msite-map-foot p{flex:1;margin:0;color:var(--_ink2);font-size:15px;line-height:1.35}
 .msite-icon-btn{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--_line);color:inherit}
+
+.msite h1,.msite h2,.msite h3,.msite-hero-name{font-family:var(--site-font-title,inherit)}
+.msite-btn,.msite-chipbtn,.msite-form button{font-family:var(--site-font-button,inherit)}
+.msite-cover{position:relative;height:33vh;min-height:180px;max-height:440px;overflow:hidden;background:var(--_line);border-radius:var(--_r)}
+.msite-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.msite-map-go{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:17px;font-family:var(--site-font-button,inherit);text-shadow:0 1px 3px rgba(0,0,0,.55),0 0 14px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.msite-map-go svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.msite-map-view:hover .msite-map-go,.msite-map-view:focus-visible .msite-map-go{opacity:1}
+@media(hover:none){.msite-map-go{opacity:1}}
+.msite-today{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:0 16px 14px;cursor:pointer}
+.msite-today summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer}
+.msite-today summary::-webkit-details-marker{display:none}
+.msite-today summary::after{content:"";width:7px;height:7px;border-right:2px solid var(--_ink2);border-bottom:2px solid var(--_ink2);transform:rotate(45deg);margin-left:auto;transition:transform .2s}
+.msite-today[open] summary::after{transform:rotate(-135deg)}
+.msite-today .msite-hours{padding:8px 0 0}
+.msite-today .msite-closed{padding:6px 0 0}
+.msite-notice{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-left:4px solid var(--_accent);font-weight:600;line-height:1.4}
+.msite-body{padding:4px 16px 16px;line-height:1.55}
+.msite-body p{margin:0 0 .6em}
+.msite-services{list-style:none;margin:0;padding:4px 8px 10px}
+.msite-service{border-bottom:1px solid var(--_line)}
+.msite-service:last-child{border-bottom:0}
+.msite-service summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 8px;cursor:pointer}
+.msite-service summary::-webkit-details-marker{display:none}
+.msite-service-name{flex:1;font-weight:700}
+.msite-service-name small{display:block;font-weight:500;color:var(--_ink2);font-size:14px}
+.msite-service-price{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.msite-service-detail{padding:0 8px 14px;color:var(--_ink2);line-height:1.5}
+.msite-service-detail img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.msite-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 4px 4px}
+.msite-gallery img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:6px}
+.msite-about{display:grid;gap:12px;padding:4px 16px 16px;line-height:1.55}
+.msite-about img{width:100%;max-height:260px;object-fit:cover;border-radius:12px}
+.msite-reviews-sum{display:flex;align-items:baseline;gap:8px;padding:0 16px 6px;color:var(--_ink2)}
+.msite-reviews-sum b{font-size:26px;color:var(--_ink)}
+.msite-stars{color:#e0a526;letter-spacing:1px}
+.msite-review{margin:0;padding:12px 16px;border-top:1px solid var(--_line)}
+.msite-review p{margin:6px 0 0;line-height:1.5}
+.msite-review footer{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--_ink2)}
+.msite-booking{padding:4px 16px 16px;display:grid;gap:12px}
+.msite-booking label{display:grid;gap:6px;font-size:14px;color:var(--_ink2)}
+.msite-booking select,.msite-form input,.msite-form textarea{font:inherit;color:var(--_ink);background:transparent;border:1.5px solid var(--_line);border-radius:12px;padding:11px 12px;width:100%;box-sizing:border-box}
+.msite-days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.msite-days::-webkit-scrollbar{display:none}
+.msite-chipbtn{flex:none;border:1.5px solid var(--_line);background:transparent;color:inherit;border-radius:12px;padding:8px 12px;font-weight:700;cursor:pointer;min-height:44px}
+.msite-chipbtn small{display:block;font-weight:500;color:var(--_ink2);font-size:12px}
+.msite-chipbtn[aria-pressed="true"]{background:var(--_accent);color:var(--_on);border-color:var(--_accent)}
+.msite-chipbtn[aria-pressed="true"] small{color:inherit;opacity:.8}
+.msite-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.msite-muted{margin:0;color:var(--_ink2);font-size:14px}
+.msite-form{display:grid;gap:10px;padding:4px 16px 16px}
+.msite-form button{border:0;cursor:pointer;font-size:16px;margin:4px 0 0}
+.msite-btn.is-block{margin:0}
 `;
 let styled = false;
 function useSiteStyles() {
@@ -172,14 +249,15 @@ function LinkRow({ href, icon, label, sub }: { href: string; icon: ReactNode; la
 export function SiteHero(_: AtomProps) {
   useSiteStyles();
   const d = useMuralData<SiteData & Record<string, unknown>>();
-  const photos = (d.photos ?? []).filter(Boolean);
+  const cover = d.cover?.src ? d.cover : (d.photos ?? []).filter(Boolean)[0] ? { src: (d.photos ?? []).filter(Boolean)[0]! } : null;
   const state = openState(d.hours, d.closed);
-  if (!d.name && !photos.length) return null;
+  if (!d.name && !cover) return null;
+  const focal = d.cover?.focal;
   return (
     <header className="msite" data-site="hero">
-      {photos.length > 0 && (
-        <div className={'msite-hero-photos' + (photos.length === 1 ? ' is-one' : '')}>
-          {photos.map((src, i) => <img key={src} src={src} alt={i === 0 && d.name ? d.name : ''} loading={i ? 'lazy' : 'eager'} decoding="async" />)}
+      {cover && (
+        <div className="msite-cover">
+          <img src={cover.src} alt={d.name ?? ''} loading="eager" decoding="async" style={focal ? { objectPosition: `${focal.x}% ${focal.y}%` } : undefined} />
         </div>
       )}
       <div className="msite-hero-body">
@@ -262,34 +340,250 @@ export function SiteMap(_: AtomProps) {
   const open = siteLinks.maps(d);
   const route = siteLinks.directions(d);
   if (!d.geo && !d.address) return null;
+  const now = new Date();
+  const state = openState(d.hours, d.closed, now);
+  const today = weekday(now);
+  const next = (d.closed ?? []).filter((c) => c.date >= dayKey(now)).slice(0, 3);
   return (
     <Section name="map" title="Cómo llegar" icon={<SiteIcons.pin />}>
       {d.geo && (
-        <a className="msite-map-view" href={open ?? undefined} target="_blank" rel="noreferrer" aria-label="Ver en el mapa">
+        <a className="msite-map-view" href={route ?? open ?? undefined} target="_blank" rel="noreferrer" aria-label="Cómo llegar">
           {tilesAround(d.geo).map((t) => <img key={t.src} src={t.src} alt="" loading="lazy" decoding="async" style={{ left: `calc(50% + ${t.dx}px)`, top: `calc(50% + ${t.dy}px)` }} />)}
           <span className="msite-map-pin"><svg viewBox="0 0 24 24"><path d="M12 22s-7.5-6.6-7.5-12.5a7.5 7.5 0 0 1 15 0C19.5 15.4 12 22 12 22z" /><circle cx="12" cy="9.5" r="2.6" fill="#fff" stroke="none" /></svg></span>
+          <span className="msite-map-go"><SiteIcons.directions /> Cómo llegar</span>
           <span className="msite-map-credit">© OpenStreetMap</span>
         </a>
       )}
-      {route && <a className="msite-btn" href={route} target="_blank" rel="noreferrer"><SiteIcons.directions /> Cómo llegar</a>}
+      {!d.geo && route && <a className="msite-btn" href={route} target="_blank" rel="noreferrer"><SiteIcons.directions /> Cómo llegar</a>}
       {d.address && (
         <div className="msite-map-foot">
           <p>{d.address}</p>
           {open && <a className="msite-icon-btn" href={open} target="_blank" rel="noreferrer" aria-label="Abrir en Google Maps" title="Abrir en Google Maps"><SiteIcons.external /></a>}
         </div>
       )}
+      {state && d.hours && (
+        <details className="msite-today">
+          <summary><SiteIcons.clock /><span className={'msite-chip' + (state.open ? ' is-open' : '')} style={{ marginTop: 0 }}>{state.text}</span></summary>
+          <ul className="msite-hours">
+            {weekLines(d.hours).map((l) => (
+              <li key={l.day} className={(l.day === today ? 'is-today ' : '') + (l.text === 'Cerrado' ? 'is-closed' : '')}>
+                <span>{l.name}</span><span>{l.text}</span>
+              </li>
+            ))}
+          </ul>
+          {next.length > 0 && (
+            <p className="msite-closed">Cerrado: {next.map((c) => `${new Date(c.date + 'T00:00:00').toLocaleDateString('es', { day: 'numeric', month: 'short' })}${c.name ? ` (${c.name})` : ''}`).join(' · ')}</p>
+          )}
+        </details>
+      )}
+    </Section>
+  );
+}
+
+/* ── aviso, servicios, galería, sobre nosotros, reseñas ───────────────────── */
+
+export function SiteNotice(_: AtomProps) {
+  useSiteStyles();
+  const d = useMuralData<SiteData & Record<string, unknown>>();
+  const n = d.notice;
+  if (!n?.text?.trim() || (n.until && n.until < dayKey(new Date()))) return null;
+  return <aside className="msite msite-card msite-notice" data-site="notice" role="note">{n.text}</aside>;
+}
+
+const euros = (n: number) => n.toLocaleString('es', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 });
+const minutesText = (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m / 60} h`);
+
+export function SiteServices(_: AtomProps) {
+  const d = useMuralData<SiteData & Record<string, unknown>>();
+  const list = (d.services ?? []).filter((x) => x?.name);
+  if (!list.length) return null;
+  return (
+    <Section name="services" title="Servicios">
+      <ul className="msite-services">
+        {list.map((x) => (
+          <li key={x.id} className="msite-service">
+            <details>
+              <summary>
+                <span className="msite-service-name">{x.name}{x.minutes ? <small>{minutesText(x.minutes)}</small> : null}</span>
+                {typeof x.price === 'number' && <span className="msite-service-price">{euros(x.price)}</span>}
+              </summary>
+              {(x.description || x.photo) && (
+                <div className="msite-service-detail">
+                  {x.photo && <img src={x.photo} alt="" loading="lazy" decoding="async" />}
+                  {x.description && <p style={{ margin: 0 }}>{x.description}</p>}
+                </div>
+              )}
+            </details>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+export function SiteGallery(_: AtomProps) {
+  const d = useMuralData<SiteData & Record<string, unknown>>();
+  const pics = (d.gallery ?? []).filter((p) => p?.src).slice(0, 12);
+  if (!pics.length) return null;
+  return (
+    <Section name="gallery" title="Galería">
+      <div className="msite-gallery">{pics.map((p) => <img key={p.src} src={p.src} alt={p.alt ?? ''} loading="lazy" decoding="async" />)}</div>
+    </Section>
+  );
+}
+
+export function SiteAbout(_: AtomProps) {
+  const d = useMuralData<SiteData & Record<string, unknown>>();
+  const a = d.about;
+  if (!a?.text?.trim()) return null;
+  return (
+    <Section name="about" title={a.title || 'Sobre nosotros'}>
+      <div className="msite-about">
+        {a.photo && <img src={a.photo} alt="" loading="lazy" decoding="async" />}
+        <div>{a.text.split(/\n{2,}/).map((p, i) => <p key={i} style={{ margin: i ? '0.6em 0 0' : 0 }}>{p}</p>)}</div>
+      </div>
+    </Section>
+  );
+}
+
+const stars = (n: number) => '★★★★★'.slice(0, Math.round(n)) + '☆☆☆☆☆'.slice(0, 5 - Math.round(n));
+
+export function SiteReviews(_: AtomProps) {
+  const d = useMuralData<SiteData & Record<string, unknown>>();
+  const all = (d.reviews ?? []).filter((r) => r?.text);
+  // Baraja en el navegador (en el primer pintado van en el orden guardado: igual en servidor y cliente).
+  const [order, setOrder] = useState<number[] | null>(null);
+  useEffect(() => { setOrder(all.map((_, i) => i).sort(() => Math.random() - 0.5)); }, [all.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!all.length) return null;
+  const shown = (order ?? all.map((_, i) => i)).slice(0, 4).map((i) => all[i]!).filter(Boolean);
+  const sum = d.reviewsSummary;
+  return (
+    <Section name="reviews" title="Opiniones">
+      {sum && (
+        <p className="msite-reviews-sum">
+          <b>{sum.rating.toLocaleString('es', { maximumFractionDigits: 1 })}</b>
+          <span className="msite-stars" aria-hidden="true">{stars(sum.rating)}</span>
+          {sum.url ? <a href={sum.url} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>{sum.count} reseñas en Google</a> : <span>{sum.count} reseñas</span>}
+        </p>
+      )}
+      {shown.map((r) => (
+        <blockquote key={r.author + r.text.slice(0, 20)} className="msite-review">
+          <footer><span className="msite-stars" aria-label={`${r.rating} de 5`}>{stars(r.rating)}</span><span>{r.author}</span></footer>
+          <p>{r.text}</p>
+        </blockquote>
+      ))}
+    </Section>
+  );
+}
+
+/* ── reservar cita (de muestra) y formulario corto ─────────────────────────── */
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const hm = (min: number) => `${Math.floor(min / 60)}:${pad2(min % 60)}`;
+
+/** Los huecos de un día: franjas del horario, saltos de `step`, sitio para `minutes` y, hoy, solo lo que aún no ha pasado. */
+export function daySlots(hours: WeekHours | undefined, closed: readonly ClosedDay[] | undefined, day: Date, minutes: number, step = 15, now = new Date()): string[] {
+  const out: string[] = [];
+  const isToday = dayKey(day) === dayKey(now);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  for (const [a, z] of spansOn(hours, closed, day)) {
+    for (let t = Math.ceil(toMinutes(a) / step) * step; t + minutes <= toMinutes(z); t += step) {
+      if (!isToday || t > nowMin + 30) out.push(hm(t));
+    }
+  }
+  return out;
+}
+
+export function SiteBooking(_: AtomProps) {
+  const d = useMuralData<SiteData & Record<string, unknown>>();
+  const services = (d.services ?? []).filter((x) => x?.name);
+  const [svc, setSvc] = useState<string>(services[0]?.id ?? '');
+  const service = services.find((x) => x.id === svc);
+  const minutes = service?.minutes ?? 30;
+  const step = Math.max(5, Number(d.booking?.step) || 15);
+  const days = useMemo(() => {
+    const out: Date[] = [];
+    const base = new Date();
+    for (let i = 0; i < 14 && out.length < 7; i++) {
+      const day = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
+      if (spansOn(d.hours, d.closed, day).length) out.push(day);
+    }
+    return out;
+  }, [d.hours, d.closed]);
+  const [dayIdx, setDayIdx] = useState(0);
+  const [slot, setSlot] = useState<string | null>(null);
+  if (!d.hours || !days.length) return null;
+  const day = days[Math.min(dayIdx, days.length - 1)]!;
+  const slots = daySlots(d.hours, d.closed, day, minutes, step);
+  const when = `${day.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}${slot ? ` a las ${slot}` : ''}`;
+  const message = `Hola, me gustaría pedir cita${service ? ` para ${service.name}` : ''} el ${when}.`;
+  const contact = d.whatsapp ? `${siteLinks.whatsapp(d.whatsapp)}?text=${encodeURIComponent(message)}` : d.phone ? siteLinks.tel(d.phone) : null;
+  return (
+    <Section name="booking" title="Reservar cita">
+      <div className="msite-booking">
+        {services.length > 0 && (
+          <label>Servicio
+            <select value={svc} onChange={(e) => { setSvc(e.target.value); setSlot(null); }}>
+              {services.map((x) => <option key={x.id} value={x.id}>{x.name}{x.minutes ? ` · ${minutesText(x.minutes)}` : ''}</option>)}
+            </select>
+          </label>
+        )}
+        <div className="msite-days" role="group" aria-label="Día">
+          {days.map((x, i) => (
+            <button key={dayKey(x)} type="button" className="msite-chipbtn" aria-pressed={i === dayIdx} onClick={() => { setDayIdx(i); setSlot(null); }}>
+              {x.toLocaleDateString('es', { weekday: 'short' })}<small>{x.getDate()} {x.toLocaleDateString('es', { month: 'short' })}</small>
+            </button>
+          ))}
+        </div>
+        {slots.length
+          ? <div className="msite-slots" role="group" aria-label="Hora">{slots.map((t) => <button key={t} type="button" className="msite-chipbtn" aria-pressed={slot === t} onClick={() => setSlot(t)}>{t}</button>)}</div>
+          : <p className="msite-muted">Ese día ya no quedan huecos.</p>}
+        {contact && (slot
+          ? <a className="msite-btn is-block" href={contact} target="_blank" rel="noreferrer">{`Pedir cita · ${slot}`}</a>
+          : <button type="button" className="msite-btn is-block" disabled style={{ opacity: 0.45, border: 0, width: '100%', font: 'inherit', fontWeight: 800 }}>Elige una hora</button>)}
+        <p className="msite-muted">La reserva online llega muy pronto: de momento te lleva a nuestro WhatsApp con la cita escrita.</p>
+      </div>
+    </Section>
+  );
+}
+
+export function SiteForm(_: AtomProps) {
+  const d = useMuralData<SiteData & Record<string, unknown>>();
+  const [name, setName] = useState('');
+  const [text, setText] = useState('');
+  if (!d.whatsapp && !d.email) return null;
+  const body = `${text.trim()}${name.trim() ? `\n\n— ${name.trim()}` : ''}`;
+  const send = () => {
+    if (!text.trim()) return;
+    const href = d.whatsapp ? `${siteLinks.whatsapp(d.whatsapp)}?text=${encodeURIComponent(body)}` : `${siteLinks.mail(d.email!)}?subject=${encodeURIComponent('Desde la web')}&body=${encodeURIComponent(body)}`;
+    window.open(href, '_blank', 'noopener');
+  };
+  return (
+    <Section name="form" title="Escríbenos">
+      <form className="msite-form" onSubmit={(e) => { e.preventDefault(); send(); }}>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tu nombre" autoComplete="name" aria-label="Tu nombre" />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="¿En qué te podemos ayudar?" rows={3} required aria-label="Mensaje" />
+        <button type="submit" className="msite-btn is-block">Enviar</button>
+      </form>
     </Section>
   );
 }
 
 /* ── el paquete ───────────────────────────────────────────────────────────── */
 
-export const SITE_WIDGETS: Record<(typeof SITE_WIDGET_NAMES)[number], (p: AtomProps) => ReactNode> = {
+export const SITE_WIDGETS: Record<SiteWidgetId, (p: AtomProps) => ReactNode> = {
   'site-hero': SiteHero,
   'site-contact': SiteContact,
   'site-social': SiteSocial,
   'site-hours': SiteHours,
   'site-map': SiteMap,
+  'site-notice': SiteNotice,
+  'site-services': SiteServices,
+  'site-gallery': SiteGallery,
+  'site-about': SiteAbout,
+  'site-reviews': SiteReviews,
+  'site-booking': SiteBooking,
+  'site-form': SiteForm,
 };
 export type SiteWidgetName = keyof typeof SITE_WIDGETS;
 

@@ -5,5 +5,5 @@ export { MuralEngine, MuralPreset, MuralDoc, MuralCanvas, MuralLanding, type Mur
 export { MuralBody, MuralTitle, MuralRow, MuralNode, MuralList, MuralGrid, MuralCell, MuralSplit, MuralSpan } from './components.js';
 export { MuralLine, MuralCheck, MuralRefCard, MuralImage, MuralWidget, InlineText, DEFAULT_RENDERERS, rendererFor, type AtomProps } from './kinds.js';
 export { useMural, useMuralData, useNode, useInstanceRef, MuralContext, PresetContext, type MuralContextValue } from './context.js';
-export { sitePackage, widgetKind, SITE_WIDGETS, SITE_CSS, SiteHero, SiteContact, SiteSocial, SiteHours, SiteMap, SiteIcons, siteLinks, prettyPhone, type SiteData, type SiteWidgetName } from './site.js';
+export { sitePackage, widgetKind, SITE_WIDGETS, SITE_CSS, SiteHero, SiteContact, SiteSocial, SiteHours, SiteMap, SiteNotice, SiteServices, SiteGallery, SiteAbout, SiteReviews, SiteBooking, SiteForm, daySlots, SiteIcons, siteLinks, prettyPhone, type SiteData, type SiteService, type SiteWidgetName } from './site.js';
 export { PRESETS, type MuralPresetConfig } from './presets.js';
