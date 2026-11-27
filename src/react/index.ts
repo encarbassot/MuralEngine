@@ -7,3 +7,4 @@ export { MuralLine, MuralCheck, MuralRefCard, MuralImage, MuralWidget, InlineTex
 export { useMural, useMuralData, useNode, useInstanceRef, MuralContext, PresetContext, type MuralContextValue } from './context.js';
 export { sitePackage, widgetKind, SITE_WIDGETS, SITE_CSS, SiteHero, SiteContact, SiteSocial, SiteHours, SiteMap, SiteNotice, SiteServices, SiteGallery, SiteAbout, SiteReviews, SiteBooking, SiteForm, daySlots, firstFree, SiteIcons, siteLinks, prettyPhone, type SiteData, type SiteService, type SiteStaff, type SiteWidgetName } from './site.js';
 export { PRESETS, type MuralPresetConfig } from './presets.js';
+export { SiteThemeStore, SiteThemePreview } from './themeStore.js';

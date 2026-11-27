@@ -98,5 +98,17 @@ describe('widgets de sitio', () => {
     expect(f.time).toBe('9:00');
     expect(firstFree(HOURS, [], 30, 15, new Date(2026, 10, 30, 8, 0))!.time).toBe('9:00');
   });
+
+  it('temas con forma: Recto es recto, con borde y etiquetas mono; los pro solo en pro', async () => {
+    const { siteThemeVars, siteThemesFor } = await import('../src/core/index.js');
+    const v = siteThemeVars({ preset: 'recto' });
+    expect(v['--site-radius']).toBe('0px');
+    expect(v['--site-pill']).toBe('0px');
+    expect(v['--site-card-border']).toContain('1px solid');
+    expect(v['--site-title-transform']).toBe('uppercase');
+    expect(v['--site-font-label']).toContain('DM Mono');
+    expect(siteThemesFor('basic').map((t) => t.id)).not.toContain('recto');
+    expect(siteThemesFor('pro').map((t) => t.id)).toContain('papel');
+  });
 });
 

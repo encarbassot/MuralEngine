@@ -121,26 +121,26 @@ export const siteLinks = {
 /* ── estilos (se ponen una vez en <head>; se tematizan con --site-*) ─────────── */
 
 export const SITE_CSS = `
-.msite{font-family:var(--site-font-body,inherit);--_card:var(--site-card,#fffdf9);--_ink:var(--site-ink,#1d1915);--_ink2:var(--site-ink-2,#5f574f);--_line:var(--site-line,#e8e0d6);--_accent:var(--site-accent,#1d1915);--_on:var(--site-on-accent,#fff);--_ok:var(--site-ok,#2e7d4f);--_off:var(--site-off,#b5482f);--_r:var(--site-radius,18px);color:var(--_ink)}
-.msite-card{background:var(--_card);border-radius:var(--_r);overflow:hidden}
-.msite-h{margin:0;padding:14px 16px 4px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--_ink2);display:flex;align-items:center;gap:8px}
+.msite{font-family:var(--site-font-body,inherit);--_r2:calc(var(--_r) * .7);--_pill:var(--site-pill,999px);--_card:var(--site-card,#fffdf9);--_ink:var(--site-ink,#1d1915);--_ink2:var(--site-ink-2,#5f574f);--_line:var(--site-line,#e8e0d6);--_accent:var(--site-accent,#1d1915);--_on:var(--site-on-accent,#fff);--_ok:var(--site-ok,#2e7d4f);--_off:var(--site-off,#b5482f);--_r:var(--site-radius,18px);color:var(--_ink)}
+.msite-card{background:var(--_card);border-radius:var(--_r);overflow:hidden;border:var(--site-card-border,0)}
+.msite-h{margin:0;padding:14px 16px 4px;font-size:13px;font-weight:800;letter-spacing:var(--site-label-spacing,.04em);text-transform:uppercase;color:var(--_ink2);display:flex;align-items:center;gap:8px;font-family:var(--site-font-label,var(--site-font-title,inherit))}
 .msite-hero-photos{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:var(--_r)}
 .msite-hero-photos::-webkit-scrollbar{display:none}
-.msite-hero-photos img{flex:none;height:240px;object-fit:cover;scroll-snap-align:start;border-radius:calc(var(--_r) - 4px);background:var(--_line)}
+.msite-hero-photos img{flex:none;height:240px;object-fit:cover;scroll-snap-align:start;border-radius:max(0px, calc(var(--_r) - 4px));background:var(--_line)}
 .msite-hero-photos img:first-child{width:78%}
 .msite-hero-photos img:not(:first-child){width:46%}
 .msite-hero-photos.is-one img:first-child{width:100%}
 .msite-hero-body{padding:16px 2px 4px}
 .msite-hero-name{margin:0;font-size:32px;line-height:1.05;letter-spacing:-.02em}
 .msite-hero-tag{margin:6px 0 0;color:var(--_ink2)}
-.msite-chip{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--_off) 14%,transparent);color:var(--_off)}
+.msite-chip{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 10px;border-radius:var(--_pill);font-size:13px;font-weight:700;background:color-mix(in srgb,var(--_off) 14%,transparent);color:var(--_off)}
 .msite-chip.is-open{background:color-mix(in srgb,var(--_ok) 14%,transparent);color:var(--_ok)}
 .msite-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .msite-links{display:flex;flex-direction:column;padding:6px}
-.msite-link{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 12px;border-radius:calc(var(--_r) - 6px);color:inherit;text-decoration:none;font-weight:700}
+.msite-link{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 12px;border-radius:max(0px, calc(var(--_r) - 6px));color:inherit;text-decoration:none;font-weight:700}
 .msite-link:active{background:var(--_line)}
 .msite-link+.msite-link{border-top:1px solid var(--_line)}
-.msite-link-ico{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:var(--_line)}
+.msite-link-ico{flex:none;width:38px;height:38px;display:grid;place-items:center;border-radius:var(--_r2);background:var(--_line)}
 .msite-link-txt{flex:1;min-width:0;display:flex;flex-direction:column}
 .msite-link-txt small{font-weight:500;color:var(--_ink2);font-size:14px}
 .msite-link-go{color:var(--_ink2);display:flex}
@@ -158,13 +158,13 @@ export const SITE_CSS = `
 .msite-map-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);color:var(--_off);filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .msite-map-pin svg{width:38px;height:38px;fill:currentColor;stroke:#fff;stroke-width:1.5}
 .msite-map-credit{position:absolute;right:6px;bottom:4px;font-size:10px;background:rgba(255,255,255,.8);color:#333;padding:1px 4px;border-radius:4px}
-.msite-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin:12px 12px 0;border-radius:14px;background:var(--_accent);color:var(--_on);font-weight:800;text-decoration:none}
+.msite-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin:12px 12px 0;border-radius:var(--_r2);background:var(--_accent);color:var(--_on);font-weight:800;text-decoration:none}
 .msite-btn:active{transform:scale(.98)}
 .msite-map-foot{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px}
 .msite-map-foot p{flex:1;margin:0;color:var(--_ink2);font-size:15px;line-height:1.35}
-.msite-icon-btn{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--_line);color:inherit}
+.msite-icon-btn{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:var(--_r2);border:1.5px solid var(--_line);color:inherit}
 
-.msite h1,.msite h2,.msite h3,.msite-hero-name{font-family:var(--site-font-title,inherit)}
+.msite h1,.msite h2,.msite h3,.msite-hero-name,.msite-step-t,.msite-sum b{font-family:var(--site-font-title,inherit);text-transform:var(--site-title-transform,none)}
 .msite-btn,.msite-chipbtn,.msite-form button{font-family:var(--site-font-button,inherit)}
 .msite-cover{position:relative;height:33vh;min-height:180px;max-height:440px;overflow:hidden;background:var(--_line);border-radius:var(--_r)}
 .msite-cover img{width:100%;height:100%;object-fit:cover;display:block}
@@ -192,11 +192,11 @@ export const SITE_CSS = `
 .msite-service-name small{display:block;font-weight:500;color:var(--_ink2);font-size:14px}
 .msite-service-price{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .msite-service-detail{padding:0 8px 14px;color:var(--_ink2);line-height:1.5}
-.msite-service-detail img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-bottom:10px}
+.msite-service-detail img{width:100%;max-height:220px;object-fit:cover;border-radius:var(--_r2);margin-bottom:10px}
 .msite-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px 4px 4px}
-.msite-gallery img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:6px}
+.msite-gallery img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:var(--_r2)}
 .msite-about{display:grid;gap:12px;padding:4px 16px 16px;line-height:1.55}
-.msite-about img{width:100%;max-height:260px;object-fit:cover;border-radius:12px}
+.msite-about img{width:100%;max-height:260px;object-fit:cover;border-radius:var(--_r2)}
 .msite-reviews-sum{display:flex;align-items:baseline;gap:8px;padding:0 16px 6px;color:var(--_ink2)}
 .msite-reviews-sum b{font-size:26px;color:var(--_ink)}
 .msite-stars{color:#e0a526;letter-spacing:1px}
@@ -205,10 +205,10 @@ export const SITE_CSS = `
 .msite-review footer{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--_ink2)}
 .msite-booking{padding:4px 16px 16px;display:grid;gap:12px}
 .msite-booking label{display:grid;gap:6px;font-size:14px;color:var(--_ink2)}
-.msite-booking select,.msite-form input,.msite-form textarea{font:inherit;color:var(--_ink);background:transparent;border:1.5px solid var(--_line);border-radius:12px;padding:11px 12px;width:100%;box-sizing:border-box}
+.msite-booking select,.msite-form input,.msite-form textarea{font:inherit;color:var(--_ink);background:transparent;border:1.5px solid var(--_line);border-radius:var(--_r2);padding:11px 12px;width:100%;box-sizing:border-box}
 .msite-days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .msite-days::-webkit-scrollbar{display:none}
-.msite-chipbtn{flex:none;border:1.5px solid var(--_line);background:transparent;color:inherit;border-radius:12px;padding:8px 12px;font-weight:700;cursor:pointer;min-height:44px}
+.msite-chipbtn{flex:none;border:1.5px solid var(--_line);background:transparent;color:inherit;border-radius:var(--_r2);padding:8px 12px;font-weight:700;cursor:pointer;min-height:44px}
 .msite-chipbtn small{display:block;font-weight:500;color:var(--_ink2);font-size:12px}
 .msite-chipbtn[aria-pressed="true"]{background:var(--_accent);color:var(--_on);border-color:var(--_accent)}
 .msite-chipbtn[aria-pressed="true"] small{color:inherit;opacity:.8}
@@ -217,7 +217,7 @@ export const SITE_CSS = `
 .msite-form button{border:0;cursor:pointer;font-size:16px;margin:4px 0 0}
 .msite-btn.is-block{margin:0}
 
-.msite-first{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;padding:14px 16px;border-radius:16px;background:var(--_accent);color:var(--_on);font:inherit;font-family:var(--site-font-button,inherit)}
+.msite-first{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;cursor:pointer;padding:14px 16px;border-radius:var(--_r2);background:var(--_accent);color:var(--_on);font:inherit;font-family:var(--site-font-button,inherit)}
 .msite-first b{display:block;font-size:16px}
 .msite-first small{display:block;opacity:.8;font-size:13px}
 .msite-first .msite-go{margin-left:auto;font-size:20px}
@@ -226,27 +226,36 @@ export const SITE_CSS = `
 .msite-step{min-width:0}
 .msite-step{border-top:1px solid var(--_line);padding:12px 0}
 .msite-step-head{display:flex;align-items:center;gap:12px;min-width:0}
-.msite-step-n{flex:none;font-size:12px;font-weight:800;color:var(--_ink2);font-variant-numeric:tabular-nums;width:22px}
+.msite-step-n{font-family:var(--site-font-label,inherit);flex:none;font-size:12px;font-weight:800;color:var(--_ink2);font-variant-numeric:tabular-nums;width:22px}
 .msite-step-t{font-weight:800;font-family:var(--site-font-title,inherit)}
 .msite-step-v{flex:1;min-width:0;color:var(--_ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msite-step-x{border:0;background:none;color:var(--_ink2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:6px}
 .msite-step-body{padding:10px 0 2px 34px;min-width:0}
 @media(max-width:480px){.msite-step-body{padding-left:0}}
 .msite-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
-.msite-pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--_line);background:transparent;color:inherit;font:inherit;border-radius:14px;padding:12px;cursor:pointer;min-height:56px}
+.msite-pick{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--_line);background:transparent;color:inherit;font:inherit;border-radius:var(--_r2);padding:12px;cursor:pointer;min-height:56px}
 .msite-pick b{font-weight:800}
 .msite-pick small{color:var(--_ink2);font-size:13px}
 .msite-pick:hover{border-color:var(--_ink2)}
 .msite-avatar{width:40px;height:40px;border-radius:50%;object-fit:cover;background:var(--_line);display:grid;place-items:center;font-weight:800;margin-bottom:6px}
 .msite-times{display:grid;gap:10px}
-.msite-times p{margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--_ink2)}
+.msite-times p{font-family:var(--site-font-label,inherit);margin:0 0 6px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--_ink2)}
 .msite-times-row{display:flex;flex-wrap:wrap;gap:6px}
-.msite-time{border:0;background:var(--_line);color:inherit;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.msite-time{border:0;background:var(--_line);color:inherit;font:inherit;font-weight:700;font-variant-numeric:tabular-nums;border-radius:var(--_pill);padding:8px 14px;cursor:pointer;min-height:40px}
 .msite-time.is-more{background:transparent;border:1.5px dashed var(--_line);color:var(--_ink2)}
 .msite-time:hover{background:color-mix(in srgb,var(--_accent) 18%,var(--_line))}
-.msite-sum{border-radius:16px;background:color-mix(in srgb,var(--_accent) 8%,transparent);padding:14px;display:grid;gap:10px}
+.msite-sum{border-radius:var(--_r2);background:color-mix(in srgb,var(--_accent) 8%,transparent);padding:14px;display:grid;gap:10px}
 .msite-sum b{font-size:17px}
 .msite-sum p{margin:0;color:var(--_ink2);font-size:14px}
+.msite-day{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:92px;text-align:left;border:1.5px solid var(--_line);background:transparent;color:inherit;font:inherit;border-radius:var(--_r2);padding:9px 11px;cursor:pointer}
+.msite-day:hover{border-color:var(--_ink2)}
+.msite-day-w{font-family:var(--site-font-label,inherit);font-size:11px;font-weight:800;letter-spacing:var(--site-label-spacing,.04em);text-transform:uppercase;color:var(--_ink2)}
+.msite-day b{font-size:16px}
+.msite-day small{font-size:12px;color:var(--_ink2)}
+.msite-day small.is-last{color:#d89a1c;font-weight:700}
+.msite-day-parts{display:flex;gap:3px;margin-top:4px}
+.msite-day-parts i{width:14px;height:4px;border-radius:2px;background:var(--_line)}
+.msite-day-parts i.on{background:var(--_ink)}
 `;
 let styled = false;
 function useSiteStyles() {
@@ -551,6 +560,8 @@ const longDay = (d: Date, now = new Date()) => {
   if (k === dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))) return 'mañana';
   return d.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' });
 };
+/** Las franjas del día: mañana (antes de las 14), tarde (14–19) y noche (desde las 19). */
+const PARTS = [['Mañana', (t: string) => toMinutes(t) < 14 * 60], ['Tarde', (t: string) => toMinutes(t) >= 14 * 60 && toMinutes(t) < 19 * 60], ['Noche', (t: string) => toMinutes(t) >= 19 * 60]] as const;
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
 /**
@@ -593,7 +604,7 @@ export function SiteBooking(_: AtomProps) {
   };
   const dayDate = days.find((x) => dayKey(x) === day) ?? null;
   const times = dayDate ? daySlots(d.hours, d.closed, dayDate, minutes, step) : [];
-  const groups = [['Mañana', (t: string) => toMinutes(t) < 14 * 60], ['Tarde', (t: string) => toMinutes(t) >= 14 * 60]] as const;
+  const groups = PARTS;
 
   const first = () => {
     const s = service ?? offered[0];
@@ -662,11 +673,21 @@ export function SiteBooking(_: AtomProps) {
           )}
           <Step n={++n} title="Día" value={dayDate ? longDay(dayDate) : null} open={!!who && !!svc && !day} onChange={() => { setDay(null); setTime(null); setMore(null); }}>
             <div className="msite-days" role="group" aria-label="Día">
-              {days.map((x) => (
-                <button key={dayKey(x)} type="button" className="msite-chipbtn" onClick={() => setDay(dayKey(x))}>
-                  {x.toLocaleDateString('es', { weekday: 'short' })}<small>{x.getDate()} {x.toLocaleDateString('es', { month: 'short' })}</small>
-                </button>
-              ))}
+              {days.map((x) => {
+                // Cada día dice cuántas horas quedan, desde cuándo y en qué franjas (mañana · tarde · noche).
+                const free = daySlots(d.hours, d.closed, x, minutes, step);
+                if (!free.length) return null;
+                const parts = PARTS.filter(([, test]) => free.some(test)).map(([label]) => label);
+                return (
+                  <button key={dayKey(x)} type="button" className="msite-day" onClick={() => setDay(dayKey(x))}>
+                    <span className="msite-day-w">{x.toLocaleDateString('es', { weekday: 'short' })}</span>
+                    <b>{x.getDate()} {x.toLocaleDateString('es', { month: 'short' })}</b>
+                    <small className={free.length === 1 ? 'is-last' : ''}>{free.length === 1 ? 'última hora' : `${free.length} horas`}</small>
+                    <small>desde {free[0]}</small>
+                    <span className="msite-day-parts">{PARTS.map(([label]) => <i key={label} className={parts.includes(label) ? 'on' : ''} title={label} />)}</span>
+                  </button>
+                );
+              })}
             </div>
           </Step>
           <Step n={++n} title="Hora" value={time} open={!!who && !!svc && !!day && !time} onChange={() => setTime(null)}>

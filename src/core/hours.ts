@@ -105,8 +105,12 @@ export function siteTextDefault(title = 'Web', opts: { plan?: string } = {}): st
  * Un tema cambia tokens, nunca el contenido ni el orden. El negocio elige un preset y puede tocar colores y las tres
  * fuentes. Las fuentes son nombres de familia: quien monta la página carga sus archivos (autoalojados). */
 export interface SiteThemeColors { bg: string; card: string; ink: string; ink2: string; line: string; accent: string; onAccent: string }
-export interface SiteThemeFonts { title: string; body: string; button: string }
-export interface SiteTheme { preset?: string; colors?: Partial<SiteThemeColors>; fonts?: Partial<SiteThemeFonts> }
+export interface SiteThemeFonts { title: string; body: string; button: string; label?: string }
+/** La forma: esquinas, píldoras, tarjetas con borde o rellenas, etiquetas y títulos. */
+export interface SiteThemeShape { radius: number; pill: boolean; cardBorder: boolean; labels: 'plain' | 'mono'; upperTitles: boolean }
+export interface SiteTheme { preset?: string; colors?: Partial<SiteThemeColors>; fonts?: Partial<SiteThemeFonts>; shape?: Partial<SiteThemeShape> }
+/** Un tema del catálogo (la tienda de temas de los murales). `tier`: en qué plan está; `by`: quién lo hizo. */
+export interface SiteThemePreset { id: string; label: string; description: string; tier: 'free' | 'pro'; by: string; colors: SiteThemeColors; fonts: SiteThemeFonts; shape: SiteThemeShape }
 
 export const SITE_FONTS: Readonly<Record<string, string>> = {
   'Fraunces': "'Fraunces Variable', 'Fraunces', Georgia, serif",
@@ -114,24 +118,56 @@ export const SITE_FONTS: Readonly<Record<string, string>> = {
   'Inter': "'Inter Variable', 'Inter', system-ui, sans-serif",
   'DM Sans': "'DM Sans Variable', 'DM Sans', system-ui, sans-serif",
   'Nunito': "'Nunito Variable', 'Nunito', system-ui, sans-serif",
+  'Oswald': "'Oswald Variable', 'Oswald', 'Arial Narrow', sans-serif",
+  'DM Mono': "'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace",
   'Sistema': "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
 };
 
-export const SITE_THEMES: readonly { id: string; label: string; colors: SiteThemeColors; fonts: SiteThemeFonts }[] = [
-  { id: 'noche', label: 'Noche', colors: { bg: '#14110f', card: '#211c19', ink: '#f6f1ea', ink2: '#b3a89c', line: '#352e29', accent: '#f1e9df', onAccent: '#1d1915' }, fonts: { title: 'Fraunces', body: 'Inter', button: 'Inter' } },
-  { id: 'lino', label: 'Lino', colors: { bg: '#f6f1ea', card: '#fffdf9', ink: '#1d1915', ink2: '#6a6058', line: '#e8e0d6', accent: '#1d1915', onAccent: '#ffffff' }, fonts: { title: 'Playfair Display', body: 'DM Sans', button: 'DM Sans' } },
-  { id: 'suave', label: 'Suave', colors: { bg: '#f7f2f4', card: '#ffffff', ink: '#2a2226', ink2: '#7a6a72', line: '#ecdfe5', accent: '#8b4a68', onAccent: '#ffffff' }, fonts: { title: 'Nunito', body: 'Nunito', button: 'Nunito' } },
+const ROUND: SiteThemeShape = { radius: 18, pill: true, cardBorder: false, labels: 'plain', upperTitles: false };
+const SQUARE: SiteThemeShape = { radius: 0, pill: false, cardBorder: true, labels: 'mono', upperTitles: true };
+
+/** El catálogo de temas: el primero es el de serie. Un tema nuevo se añade aquí (y sus fuentes a SITE_FONTS). */
+export const SITE_THEMES: readonly SiteThemePreset[] = [
+  { id: 'noche', label: 'Noche', description: 'Oscuro y cálido, títulos con serifa, esquinas suaves.', tier: 'free', by: 'Muralink',
+    colors: { bg: '#14110f', card: '#211c19', ink: '#f6f1ea', ink2: '#b3a89c', line: '#352e29', accent: '#f1e9df', onAccent: '#1d1915' }, fonts: { title: 'Fraunces', body: 'Inter', button: 'Inter' }, shape: ROUND },
+  { id: 'lino', label: 'Lino', description: 'Claro, papel crema y títulos elegantes.', tier: 'free', by: 'Muralink',
+    colors: { bg: '#f6f1ea', card: '#fffdf9', ink: '#1d1915', ink2: '#6a6058', line: '#e8e0d6', accent: '#1d1915', onAccent: '#ffffff' }, fonts: { title: 'Playfair Display', body: 'DM Sans', button: 'DM Sans' }, shape: ROUND },
+  { id: 'suave', label: 'Suave', description: 'Tonos rosados y letra redonda, cercano.', tier: 'free', by: 'Muralink',
+    colors: { bg: '#f7f2f4', card: '#ffffff', ink: '#2a2226', ink2: '#7a6a72', line: '#ecdfe5', accent: '#8b4a68', onAccent: '#ffffff' }, fonts: { title: 'Nunito', body: 'Nunito', button: 'Nunito' }, shape: ROUND },
+  { id: 'recto', label: 'Recto', description: 'Negro, esquinas rectas, títulos condensados en mayúsculas y etiquetas monoespaciadas.', tier: 'pro', by: 'Muralink',
+    colors: { bg: '#0b0b0c', card: '#141416', ink: '#f2f2f0', ink2: '#9a9a98', line: '#2a2a2d', accent: '#f2f2f0', onAccent: '#0b0b0c' }, fonts: { title: 'Oswald', body: 'Inter', button: 'DM Mono', label: 'DM Mono' }, shape: SQUARE },
+  { id: 'papel', label: 'Papel', description: 'Lo mismo que Recto en claro: blanco roto, líneas finas, nada redondeado.', tier: 'pro', by: 'Muralink',
+    colors: { bg: '#f3f1ec', card: '#fbfaf7', ink: '#111111', ink2: '#5d5b57', line: '#d9d5cd', accent: '#111111', onAccent: '#fbfaf7' }, fonts: { title: 'Oswald', body: 'Inter', button: 'DM Mono', label: 'DM Mono' }, shape: SQUARE },
 ];
 
-/** Los tokens CSS (`--site-*`) de un tema: el preset y encima lo que el negocio cambió. Para el `style` del contenedor. */
+/** Los temas que puede usar un plan (los `pro`, desde el plan pro). */
+export const siteThemesFor = (plan?: string) => SITE_THEMES.filter((t) => t.tier === 'free' || plan === 'pro');
+
+/** El tema resuelto: el preset y encima lo que el negocio cambió. */
+export function resolveSiteTheme(theme?: SiteTheme | null): { colors: SiteThemeColors; fonts: SiteThemeFonts; shape: SiteThemeShape; preset: SiteThemePreset } {
+  const preset = SITE_THEMES.find((t) => t.id === theme?.preset) ?? SITE_THEMES[0]!;
+  return {
+    preset,
+    colors: { ...preset.colors, ...(theme?.colors ?? {}) },
+    fonts: { ...preset.fonts, ...(theme?.fonts ?? {}) },
+    shape: { ...preset.shape, ...(theme?.shape ?? {}) },
+  };
+}
+
+/** Los tokens CSS (`--site-*`) de un tema. Para el `style` del contenedor. */
 export function siteThemeVars(theme?: SiteTheme | null): Record<string, string> {
-  const base = SITE_THEMES.find((t) => t.id === theme?.preset) ?? SITE_THEMES[0]!;
-  const c = { ...base.colors, ...(theme?.colors ?? {}) };
-  const f = { ...base.fonts, ...(theme?.fonts ?? {}) };
+  const { colors: c, fonts: f, shape } = resolveSiteTheme(theme);
   const font = (name: string) => SITE_FONTS[name] ?? `'${name}', system-ui, sans-serif`;
+  const radius = Math.max(0, Math.min(32, Number(shape.radius) || 0));
   return {
     '--site-bg': c.bg, '--site-card': c.card, '--site-ink': c.ink, '--site-ink-2': c.ink2, '--site-line': c.line,
     '--site-accent': c.accent, '--site-on-accent': c.onAccent,
     '--site-font-title': font(f.title), '--site-font-body': font(f.body), '--site-font-button': font(f.button),
+    '--site-font-label': font(f.label ?? (shape.labels === 'mono' ? 'DM Mono' : f.title)),
+    '--site-label-spacing': shape.labels === 'mono' ? '.12em' : '.04em',
+    '--site-title-transform': shape.upperTitles ? 'uppercase' : 'none',
+    '--site-radius': `${radius}px`,
+    '--site-pill': shape.pill ? '999px' : `${radius}px`,
+    '--site-card-border': shape.cardBorder ? `1px solid ${c.line}` : '0',
   };
 }
